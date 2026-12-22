@@ -1,0 +1,9 @@
+**/build/
+**/config/local.tex
+**/private/
+**/*.log
+**/*.synctex.gz
+**/*.aux
+**/*.pdf
+.DS_Store
+Thumbs.db

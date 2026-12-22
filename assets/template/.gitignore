@@ -1,0 +1,12 @@
+/build/
+/config/local.tex
+*.aux
+*.log
+*.out
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*.bbl
+*.blg
+/main.pdf
+/private/

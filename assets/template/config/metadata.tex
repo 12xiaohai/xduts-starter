@@ -1,0 +1,25 @@
+% 示例设置，请对照学院要求修改。个人信息仅写入已忽略的 local.tex。
+\xdusetup{
+  style = {cjk-font = fandol, latin-font = tac, math-font = cm, bib-backend = bibtex,
+    customize-los = false, customize-loa = false},
+  info = {
+    graduate-type = 硕士, degree-type = 专业,
+    degree = {待填写}, degree* = {Degree Name}, domain = {待填写},
+    title = {论文标题}, title* = {Thesis Title},
+    author = {待填写}, author* = {Author}, student-id = {待填写},
+    department = {待填写}, supervisor = {待填写}, supervisor* = {Supervisor},
+    supv-title = {待填写}, supv-title* = {Title},
+    supv-ent = {待填写}, supv-ent* = {External Supervisor},
+    supv-ent-title = {待填写}, supv-ent-title* = {Title},
+    clc = {待填写}, secret-level = 公开,
+    abstract = {frontmatter/abstract-zh.tex},
+    abstract* = {frontmatter/abstract-en.tex},
+    keywords = {关键词一,关键词二}, keywords* = {keyword one,keyword two},
+    los = {frontmatter/symbols.tex}, loa = {frontmatter/abbreviations.tex},
+    bib-resource = {references/thesis.bib},
+    appendix = {backmatter/appendix.tex},
+    acknowledgements = {backmatter/acknowledgements.tex},
+    bio = {backmatter/biography.tex}
+  }
+}
+\InputIfFileExists{config/local.tex}{}{}

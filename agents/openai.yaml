@@ -1,0 +1,6 @@
+interface:
+  display_name: "XDUTS 研究生论文框架"
+  short_description: "创建通用西电研究生论文工程，维护章节、公式、图表和编译流程"
+  default_prompt: "使用 $xduts-starter 在空目录创建一份 XDUTS 研究生论文模板并检查编译。"
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,96 @@
+# XDUTS Starter
+
+**西安电子科技大学研究生学位论文 LaTeX 起步模板，附可选的 Codex Skill。**
+
+[模板目录](assets/template) · [写作技能](SKILL.md) · [MIT 许可证](LICENSE)
+
+从一份可编译的中文专业硕士示例开始，按自己的研究方向调整章节。模板包含中英文摘要、符号与缩略语表、图表索引、公式与交叉引用、BibTeX 参考文献、附录、致谢和作者简介。无需安装 Codex 即可使用。
+
+本项目是基于 [XDUTS](https://ctan.org/pkg/xduts) 的社区示例。提交前请按所在学院的最新要求核对学位类型、封面、保密级别及页面顺序。
+
+## 快速开始
+
+### 1. 检查环境
+
+准备包含 XeLaTeX、latexmk、BibTeX、XDUTS 和 gbt7714 的 TeX 发行版。模板使用 Fandol 中文字体，已在 Windows 与 TeX Live 2026 环境中试编译。
+
+~~~sh
+xelatex --version
+latexmk -v
+kpsewhich xdupgthesis.cls
+kpsewhich gbt7714.sty
+~~~
+
+最后两条命令应分别返回文件路径。如果没有输出，请通过 TeX 发行版的包管理器安装对应宏包。
+
+### 2. 复制一份独立的论文工程
+
+从 GitHub 下载 ZIP 并解压，或克隆此仓库。进入含有 `SKILL.md` 的仓库根目录，选择一组命令。目标目录 `../my-thesis` 应尚不存在。
+
+**Windows PowerShell**
+
+~~~powershell
+Copy-Item -Recurse -LiteralPath ./assets/template -Destination ../my-thesis
+Set-Location ../my-thesis
+~~~
+
+**macOS / Linux**
+
+~~~sh
+cp -R ./assets/template ../my-thesis
+cd ../my-thesis
+~~~
+
+也可以手动复制 [assets/template](assets/template) 整个目录，保留隐藏的 `.vscode` 和 `.gitignore`。这样论文与模板仓库各自独立。
+
+### 3. 编译
+
+在含有 `main.tex` 的论文目录运行
+
+~~~sh
+latexmk -xelatex -synctex=1 -interaction=nonstopmode -halt-on-error -file-line-error -outdir=build main.tex
+~~~
+
+打开 **`build/main.pdf`** 查看结果。使用 VS Code 时，安装 LaTeX Workshop 扩展，打开论文目录，选择 **latexmk (xelatex)** 配方。随附配置会在保存时编译。
+
+## 从哪里开始改
+
+先复制 `config/local.example.tex` 为 `config/local.tex`，在副本中填写作者、学号和导师等信息。该文件会在公共配置之后加载，并已加入忽略规则。
+
+| 要修改的内容 | 论文目录中的文件 |
+| --- | --- |
+| 学位类别、字体、前后置文件入口 | [config/metadata.tex](assets/template/config/metadata.tex) |
+| 题目及个人信息 | [config/local.example.tex](assets/template/config/local.example.tex) 的本地副本 |
+| 中英文摘要、符号表与缩略语表 | [frontmatter/](assets/template/frontmatter) |
+| 章节顺序与宏包 | [main.tex](assets/template/main.tex) |
+| 绪论、研究方法、结果与讨论、总结 | [chapters/](assets/template/chapters) |
+| 插图及图表排版示例 | [figures/](assets/template/figures) 与 [results.tex](assets/template/chapters/results.tex) |
+| 参考文献 | [references/thesis.bib](assets/template/references/thesis.bib) |
+| 附录、致谢和作者简介 | [backmatter/](assets/template/backmatter) |
+
+新增章节时，在 `chapters/` 创建文件，例如 `discussion.tex`，再在 `main.tex` 的相应位置加入 `\include{chapters/discussion}`。图表索引由题注生成。正式写作时请替换示例文献、占位插图和表格。
+
+## 可选的 Codex Skill
+
+将完整仓库目录以 `xduts-starter` 为名放入 `~/.codex/skills/`。若设置了 `CODEX_HOME`，使用其下的 `skills/` 目录。确认 `SKILL.md` 和 `assets/` 位于同一级，再在自己的工作区调用。
+
+~~~text
+$xduts-starter 在新目录创建论文框架，保留身份信息占位符，编译并检查 PDF。
+~~~
+
+~~~text
+$xduts-starter 只审查第二章的公式编号、符号定义和参考文献，列出问题及位置。
+~~~
+
+## 常见问题
+
+- **找不到主文件**　确认打开的是复制出的论文目录，根目录中有 `main.tex`。
+- **文献引用显示问号**　检查引用键与 `references/thesis.bib` 是否一致，查看 `build/main.blg` 后重新运行 latexmk。示例使用 BibTeX。
+- **编译失败**　先看 `build/main.log` 中最早的错误。类文件版本不同时，用 `texdoc xduts` 核对选项及主文件中的兼容设置。
+- **准备公开自己的工程**　检查暂存文件、提交历史和导出的 PDF。忽略规则无法撤回已经提交的个人信息。请勿上传未经授权的原始文献、实验数据或含身份信息的编译产物。
+
+## 贡献与许可
+
+欢迎提交 Issue 或 Pull Request。反馈排版问题时，请附系统、TeX 发行版、最小复现示例和脱敏后的首条错误。
+
+本仓库原创模板示例、配置和技能说明采用 [MIT License](LICENSE)。XDUTS、字体及其他第三方依赖由用户另行安装，各自遵循原许可证。

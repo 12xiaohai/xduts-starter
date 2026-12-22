@@ -1,0 +1,13 @@
+\PassOptionsToPackage{hypertexnames=false}{hyperref}
+\documentclass{xdupgthesis}
+\usepackage{amsmath,booktabs,graphicx}
+% Compatibility for XDUTS 6.2.7.2 and gbt7714 with duplicate parencite.
+\AddToHook{package/gbt7714/after}{\let\parencite\undefined}
+\input{config/metadata}
+\graphicspath{{figures/}}
+\begin{document}
+\include{chapters/introduction}
+\include{chapters/method}
+\include{chapters/results}
+\include{chapters/conclusion}
+\end{document}
