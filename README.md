@@ -43,7 +43,20 @@ cd ../my-thesis
 
 也可以手动复制 [assets/template](assets/template) 整个目录，保留隐藏的 `.vscode` 和 `.gitignore`。这样论文与模板仓库各自独立。
 
-### 3. 编译
+### 3. 一键安装 LaTeX Workshop 并打开 VS Code
+
+先安装 VS Code，并确认终端能运行 `code --version`。在刚复制的论文目录中操作。
+
+| 系统 | 启动方式 |
+| --- | --- |
+| Windows | 双击 [open-vscode.cmd](assets/template/open-vscode.cmd)，或在 PowerShell 运行 `.\open-vscode.cmd` |
+| macOS / Linux | 运行 `sh ./open-vscode.sh` |
+
+启动脚本会检查 [LaTeX Workshop](https://marketplace.visualstudio.com/items?itemName=James-Yu.latex-workshop)（`james-yu.latex-workshop`），缺少时联网安装，已安装时保留当前版本。随后打开论文文件夹和 `main.tex`。脚本不安装 TeX 发行版。
+
+也可以直接用 VS Code 打开含 `main.tex` 的文件夹。在扩展面板中搜索 `@recommended` 即可查看工作区推荐。仅打开文件夹不会自动安装插件。
+
+### 4. 编译
 
 在含有 `main.tex` 的论文目录运行
 
@@ -51,7 +64,7 @@ cd ../my-thesis
 latexmk -xelatex -synctex=1 -interaction=nonstopmode -halt-on-error -file-line-error -outdir=build main.tex
 ~~~
 
-打开 **`build/main.pdf`** 查看结果。使用 VS Code 时，安装 LaTeX Workshop 扩展，打开论文目录，选择 **latexmk (xelatex)** 配方。随附配置会在保存时编译。
+打开 **`build/main.pdf`** 查看结果。使用 VS Code 时，选择 **latexmk (xelatex)** 配方。随附配置会在保存时编译，PDF 预览使用编辑器标签页。
 
 ## 从哪里开始改
 

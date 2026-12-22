@@ -1,6 +1,6 @@
 ---
 name: xduts-starter
-description: 为西安电子科技大学 XDUTS 研究生论文创建通用 LaTeX 框架，维护章节、公式、图表、文献、前后置材料和 VS Code 编译配置。适用于新建工程、续写、审查或编译论文。
+description: 为西安电子科技大学 XDUTS 研究生论文创建通用 LaTeX 框架，维护章节、公式、图表、文献、前后置材料和 VS Code 编译配置。支持在 VS Code 中安装 LaTeX Workshop 并打开工程。适用于新建工程、续写、审查或编译论文。
 ---
 
 # XDUTS 研究生论文工作流
@@ -13,6 +13,10 @@ description: 为西安电子科技大学 XDUTS 研究生论文创建通用 LaTeX
 2. 新建时将本技能的 assets/template 整个复制到用户选择的空目录，包括隐藏配置。不要在技能安装目录写论文。检查 kpsewhich xdupgthesis.cls、xelatex、latexmk、bibtex 可用。先编译原样例，再逐步接入内容。
 3. 在 config/metadata.tex 设置通用格式。将 config/local.example.tex 复制为 config/local.tex，真实个人资料只放本地覆盖文件。不要猜测学籍、作者译名或保密级别。模板中的专业硕士、公开和字体均为示例。
 4. 四章骨架可自由扩展。新章使用独立 tex，在 main.tex 中按顺序引入。按模板版本核对摘要、关键词、图表索引、符号、缩略语、参考文献、附录、致谢和简介，避免重复生成。
+
+## VS Code 与插件
+
+保留模板中的 .vscode/extensions.json 和 settings.json。用户要求安装并打开时，先确认 code --version，在复制后的论文目录运行 Windows 的 open-vscode.cmd 或 macOS / Linux 的 sh ./open-vscode.sh。启动脚本检查 james-yu.latex-workshop，缺少时安装，随后打开目录和 main.tex。用 code --list-extensions 确认安装结果。只要求配置推荐时不执行安装。已有工程合并推荐和编译配方，保留其他插件、个人设置和已有文件。TeX 发行版需单独核对。
 
 ## 写作与校核
 
