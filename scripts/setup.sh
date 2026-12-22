@@ -1,0 +1,96 @@
+#!/bin/sh
+set -eu
+install=0; editor=1; open=0; project=''
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --install) install=1 ;;
+    --no-editor) editor=0 ;;
+    --open) open=1 ;;
+    --project) shift; project=${1:?missing project directory} ;;
+    *) echo "Usage: sh setup.sh [--install] [--no-editor] [--project NEW_DIR] [--open]" >&2; exit 2 ;;
+  esac
+  shift
+done
+die() { echo "$*" >&2; exit 1; }
+has() { command -v "$1" >/dev/null 2>&1; }
+admin() { if [ "$(id -u)" = 0 ]; then "$@"; else sudo "$@"; fi; }
+if [ "$open" = 1 ]; then
+  [ "$editor" = 1 ] && [ -n "$project" ] || die '--open requires --project and an editor.'
+fi
+case "$project" in ''|/*) ;; *) project="$PWD/$project" ;; esac
+[ ! -e "$project" ] && [ ! -L "$project" ] || die 'Choose a new project directory.'
+base=$(CDPATH='' cd -P "$(dirname "$0")/.." && pwd)
+cd "$base/scripts"
+os=$(uname -s)
+PATH="$PATH:/Library/TeX/texbin:/opt/homebrew/bin:/usr/local/bin:/Applications/Visual Studio Code.app/Contents/Resources/app/bin:/snap/bin"
+for bin in /usr/local/texlive/20??/bin/*; do
+  if [ -x "$bin/xelatex" ]; then PATH="$PATH:$bin"; fi
+done
+export PATH
+missing_tex() {
+  for app in latexmk xelatex bibtex kpsewhich; do has "$app" || echo "$app"; done
+  if has kpsewhich; then
+    for file in xdupgthesis.cls xdufont.sty gbt7714.sty gbt7714-numerical.bst FandolSong-Regular.otf texgyretermes-regular.otf; do
+      kpsewhich "$file" >/dev/null || echo "$file"
+    done
+  fi
+}
+missing=$(missing_tex)
+if [ "$install" = 1 ] && [ -n "$missing" ]; then
+  if has tlmgr && tlmgr --version | grep -q '/usr/local/texlive/'; then
+    admin tlmgr install xetex latexmk bibtex xduts gbt7714 fandol tex-gyre ctex
+  elif [ "$os" = Darwin ]; then
+    if has kpsewhich || has xelatex; then die 'Repair the existing TeX distribution first.'; fi
+    has brew || die 'Install Homebrew or MacTeX first.'
+    brew install --cask mactex-no-gui
+  elif [ "$os" = Linux ] && has apt-get; then
+    if has kpsewhich && [ "$(command -v kpsewhich)" != /usr/bin/kpsewhich ]; then
+      die 'Use the package manager of the current TeX distribution.'
+    fi
+    admin apt-get update
+    admin apt-get install texlive-xetex texlive-lang-chinese texlive-latex-extra texlive-fonts-recommended texlive-bibtex-extra latexmk
+  else
+    die "Install TeX Live manually on $os. Missing: $missing"
+  fi
+  missing=$(missing_tex)
+fi
+if [ "$editor" = 1 ]; then
+  if ! has code && [ "$install" = 1 ]; then
+    if [ "$os" = Darwin ]; then
+      has brew || die 'Install Homebrew or VS Code first.'
+      brew install --cask visual-studio-code
+    elif [ "$os" = Linux ] && has apt-get; then
+      case "$(dpkg --print-architecture)" in
+        amd64) arch=x64 ;; arm64) arch=arm64 ;; *) die 'Install VS Code manually for this architecture.' ;;
+      esac
+      has curl || admin apt-get install curl ca-certificates
+      tmp=$(mktemp -d)
+      curl -fLsS --proto '=https' --proto-redir '=https' "https://update.code.visualstudio.com/latest/linux-deb-$arch/stable" -o "$tmp/code.deb"
+      admin apt-get install "$tmp/code.deb"
+    else
+      die 'Install VS Code manually or use --no-editor.'
+    fi
+  fi
+  if has code; then
+    extensions=$(code --list-extensions)
+    if [ "$install" = 1 ] && ! printf '%s\n' "$extensions" | grep -Fixq james-yu.latex-workshop; then
+      code --install-extension james-yu.latex-workshop
+      extensions=$(code --list-extensions)
+    fi
+    printf '%s\n' "$extensions" | grep -Fixq james-yu.latex-workshop || missing="$missing LaTeX Workshop"
+  else
+    missing="$missing VS Code CLI"
+  fi
+fi
+[ -z "$missing" ] || die "Missing: $missing. Use --install or check PATH and package versions."
+echo 'Dependency checks passed.'
+if [ -n "$project" ]; then
+  mkdir "$project"
+  cp -R "$base/assets/template/." "$project/"
+  cd "$project"
+  latexmk -xelatex -synctex=1 -interaction=nonstopmode -halt-on-error -file-line-error -outdir=build main.tex
+  [ -s build/main.pdf ] && [ -s build/main.log ] || die 'PDF or log not generated.'
+  if grep -Ei 'undefined (references|citations)|multiply defined|Missing character:' build/main.log; then die 'Review build/main.log.'; fi
+  echo "Built $project/build/main.pdf"
+  if [ "$open" = 1 ]; then code --new-window . main.tex; fi
+fi

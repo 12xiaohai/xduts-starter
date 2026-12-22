@@ -8,7 +8,45 @@
 
 本项目是基于 [XDUTS](https://ctan.org/pkg/xduts) 的社区示例。提交前请按所在学院的最新要求核对学位类型、封面、保密级别及页面顺序。
 
-## 快速开始
+## 自动搭建环境
+
+下载并解压仓库，在包含 `SKILL.md` 的**仓库根目录**执行。已装好 TeX 的用户也可以跳到[手动搭建](#手动搭建)。
+
+先运行检测命令查看缺少的组件。第二条命令会安装缺失的软件，在仓库旁新建 `my-thesis`，编译示例并用 VS Code 打开。安装可能需要联网、管理员授权、较大磁盘空间及较长时间。建议先阅读对应脚本。
+
+**Windows PowerShell** · [查看脚本](scripts/setup.ps1)
+
+~~~powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup.ps1 -Install -Project ..\my-thesis -Open
+~~~
+
+**macOS / Linux** · [查看脚本](scripts/setup.sh)
+
+~~~sh
+sh scripts/setup.sh
+sh scripts/setup.sh --install --project ../my-thesis --open
+~~~
+
+| 选项 | Windows | macOS / Linux |
+| --- | --- | --- |
+| 仅检测 | 无参数 | 无参数 |
+| 按需安装 | `-Install` | `--install` |
+| 新建并编译 | `-Project 路径` | `--project 路径` |
+| 编译后打开 VS Code | `-Open` | `--open` |
+| 跳过编辑器与插件 | `-NoEditor` | `--no-editor` |
+
+仅修复环境时省略新建和打开选项。新建路径应尚不存在，脚本拒绝覆盖已有目录。若编译失败，进入已创建的目录，检查 `build/main.log` 后使用下方编译命令重试。
+
+### 平台支持与安装范围
+
+- **Windows** 使用 WinGet 安装用户版 VS Code。从 [CTAN](https://mirrors.ctan.org/systems/texlive/tlnet/) 下载 TeX Live 安装包并核对 SHA-512，使用完整方案。已有 TeX Live 缺包时调用 tlmgr。
+- **macOS** 需预装 Homebrew。按需安装 [MacTeX 无 GUI 版](https://formulae.brew.sh/cask/mactex-no-gui) 和 VS Code。
+- **Debian / Ubuntu** 使用 apt 安装 TeX 组件，按架构获取 [VS Code 官方 deb](https://code.visualstudio.com/docs/setup/linux)（amd64 或 arm64）。发行版仓库若没有 XDUTS，请先解决宏包缺失再复查。其他 Linux 发行版可在已有环境下使用检测和编译功能。
+- **路径与权限** 自动查找常用安装目录并补充脚本进程的 PATH，不重写系统配置。新安装后如命令尚未生效，请重启终端和 VS Code。安装器可能要求确认权限或协议。请以普通用户启动脚本，按需授权。
+- **验证范围** Windows 与 Git Bash 已使用现有 TeX Live 试编译。不同系统上全新安装的结果取决于软件源、权限和网络。
+
+## 手动搭建
 
 ### 1. 检查环境
 
@@ -85,7 +123,7 @@ latexmk -xelatex -synctex=1 -interaction=nonstopmode -halt-on-error -file-line-e
 
 ## 可选的 Codex Skill
 
-将完整仓库目录以 `xduts-starter` 为名放入 `~/.codex/skills/`。若设置了 `CODEX_HOME`，使用其下的 `skills/` 目录。确认 `SKILL.md` 和 `assets/` 位于同一级，再在自己的工作区调用。
+将完整仓库目录以 `xduts-starter` 为名放入 `~/.codex/skills/`。若设置了 `CODEX_HOME`，使用其下的 `skills/` 目录。确认 `SKILL.md`、`scripts/` 和 `assets/` 位于同一级，再在自己的工作区调用。
 
 ~~~text
 $xduts-starter 在新目录创建论文框架，保留身份信息占位符，编译并检查 PDF。
@@ -106,4 +144,4 @@ $xduts-starter 只审查第二章的公式编号、符号定义和参考文献�
 
 欢迎提交 Issue 或 Pull Request。反馈排版问题时，请附系统、TeX 发行版、最小复现示例和脱敏后的首条错误。
 
-本仓库原创模板示例、配置和技能说明采用 [MIT License](LICENSE)。XDUTS、字体及其他第三方依赖由用户另行安装，各自遵循原许可证。
+本仓库原创模板示例、配置和技能说明采用 [MIT License](LICENSE)。XDUTS、字体及其他第三方依赖按需另行安装，各自遵循原许可证。
