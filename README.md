@@ -1,22 +1,86 @@
 # XDUTS Starter
 
-**西安电子科技大学研究生学位论文 LaTeX 起步模板，附可选的 Codex Skill。**
+用 Codex 或命令行创建西安电子科技大学研究生 LaTeX 论文工程，支持 **学硕、专硕、学博、专博**。工程基于 [XDUTS](https://ctan.org/pkg/xduts)，包含中英文摘要、章节、图表、公式、参考文献、附录和 VS Code 编译配置。
 
-[模板目录](assets/template) · [写作技能](SKILL.md) · [MIT 许可证](LICENSE)
+[已有论文，切换学位或生成盲审稿](#existing) · [不用 Codex，直接运行脚本](#自动搭建环境) · [修改论文内容](#从哪里开始改) · [Zotero 和 Git](#workflows) · [常见问题](#常见问题)
 
-从一份可编译的中文专业硕士示例开始，按自己的研究方向调整章节。模板包含中英文摘要、符号与缩略语表、图表索引、公式与交叉引用、BibTeX 参考文献、附录、致谢和作者简介。无需安装 Codex 即可使用。
+## 第一次使用，给 Codex 发两条消息
 
-本项目是基于 [XDUTS](https://ctan.org/pkg/xduts) 的社区示例。提交前请按所在学院的最新要求核对学位类型、封面、保密级别及页面顺序。
+准备好能操作本机文件、运行命令的 Codex。以下以 **Windows 学硕** 为例。安装软件可能需要联网和管理员授权，首次安装完整 TeX Live 请预留磁盘空间和下载时间。已有论文请直接看[已有工程](#existing)。
 
-[可选工作流：Zotero、Git 与其他高校模板](#workflows)
+### 第一步　安装 Skill
+
+复制整段到 Codex。同一台电脑通常只需要安装一次。
+
+~~~text
+https://github.com/12xiaohai/xduts-starter.git
+
+请把这个完整仓库安装为当前用户的 xduts-starter Skill。
+确认 SKILL.md、scripts 和 assets 在同一层目录。
+如果已经安装，先检查版本，保留我的本地修改。
+这一步只安装 Skill，不创建论文工程。
+~~~
+
+安装完成后新开对话，输入 `$xduts-starter` 查看能否选中。找不到时重启 Codex，再按[手动安装说明](#skill-install)检查目录。
+
+### 第二步　创建工程并生成第一份 PDF
+
+**学硕直接复制下面这段。** 其他同学将“学术型硕士（学硕）”换成“专业型硕士（专硕）”“学术型博士（学博）”或“专业型博士（专博）”。省略学位时，脚本默认创建专硕工程。
+
+~~~text
+使用 $xduts-starter，在桌面新建 xdu-thesis 文件夹，
+创建西安电子科技大学学术型硕士（学硕）毕业论文 LaTeX 工程。
+检测并按需安装 TeX Live、XDUTS、VS Code 和 LaTeX Workshop。
+保留个人资料占位符，编译示例，用 VS Code 打开论文工程。
+请检查学位类型和 PDF，告诉我文件位置。遇到编译错误请查看日志并修复。
+如果目标目录已存在，请保留原文件，不要覆盖。
+~~~
+
+### 怎么确认创建成功
+
+1. 在 VS Code 左侧找到 `main.tex` 和 `chapters/`。如果只看到 `SKILL.md` 和 `scripts/`，请打开桌面的 `xdu-thesis` 目录。
+2. 打开 `config/degree.tex`。学硕应指向 `config/degrees/academic-master`，对应[硕士、学术](assets/template/config/degrees/academic-master.tex)。
+3. 打开 `build/main.pdf`，核对封面、题名页和目录。示例中的“待填写”需要自行补充。修改 `chapters/introduction.tex` 中的一句话并保存，确认 PDF 更新。
+
+**想同时使用 Zotero 和 Git？** 可以在第二条消息末尾追加下面一段，或在工程创建成功后单独发送。基础编译不需要这些工具。扩展功能需 Python 3.9+，Git 保存版本需要可用的提交身份，首次安装插件可能需要确认。
+
+~~~text
+请在桌面已有的 xdu-thesis 工程中配置 Zotero 和 Better BibTeX，
+按需安装缺失组件，将个人库的“毕业论文”分类自动导出到工程。
+核对导出状态，保留手写文献。检查 Git 环境，启用本地版本管理，
+验证成功后保存一次源码快照，不推送到远端。
+~~~
+
+<a id="existing"></a>
+## 已有工程，继续写作或切换学位
+
+打开已有论文文件夹，把下面的路径换成你的实际位置。只想修改题目时，可以这样说。
+
+~~~text
+使用 $xduts-starter，在桌面已有的 xdu-thesis 工程中，
+将中文题目改为“面向校园场景的无线网络优化研究”，同步修改英文题目。
+保留学位类型和个人信息，重新编译并检查封面。不要新建工程。
+~~~
+
+如果之前误选了专硕，使用下面这条消息切换。新版工程包含 `config/degree.tex`。旧版工程请先看[迁移说明](#degree-guide)。
+
+~~~text
+使用 $xduts-starter，将桌面 xdu-thesis 工程从专硕切换为学硕。
+保留现有章节、文献和个人配置。检查一级学科、中英文名称及二级学科，
+缺失信息请列出，不要猜测。分别生成正式稿和盲审草稿，
+告诉我两个 PDF 的位置，并列出仍需人工检查的匿名信息。
+~~~
+
+正式稿在 `build/main.pdf`，盲审草稿在 `build/blind/blind.pdf`。**送审前仍需人工检查正文、图片、成果和 PDF 属性。**
 
 ## 学校推荐依据
 
 [西电研究生院下载页](https://gr.xidian.edu.cn/info/1047/5087.htm) 的附件《西安电子科技大学研究生学位论文 LaTeX 模板（2024.04 修订，TeX Live / MiKTeX / MacTeX 专用，推荐）》是 TXT 说明。它推荐使用 XDUTS 的研究生文档类 xdupgthesis。本仓库使用该类，工程结构、自动化脚本和盲审处理由社区项目提供。学校对底层模板的推荐不代表对本工具或成稿的认证。提交前请核对[专硕资料](https://gr.xidian.edu.cn/info/1047/5086.htm)、对应学位和本学院当年通知。选项见 [XDUTS 手册](https://mirrors.cloud.tencent.com/CTAN/macros/xetex/latex/xduts/xduts.pdf) 第 6 节。
 
+<a id="degree-guide"></a>
 ## 选择学位与输出稿件
 
-可以告诉 Codex「使用 $xduts-starter 创建西电学硕工程，检测版本，分别生成正式稿和盲审草稿，保留原始个人配置」。博士请说明学术或专业。未指定学位的新工程沿用专硕示例。
+以下参数供命令行用户使用。通过 Codex 操作时，直接说学位类型即可。
 
 | 类型 | 参数 | 需核对的信息 |
 |---|---|---|
@@ -40,6 +104,8 @@ python scripts/thesis.py build ../my-thesis --mode blind
 
 ## 版本检查
 
+在含 `SKILL.md` 的仓库根目录执行，按实际环境使用 `python` 或 `python3`。
+
 ~~~sh
 python scripts/versions.py
 python scripts/versions.py --updates
@@ -51,20 +117,20 @@ python scripts/versions.py --updates
 
 下载并解压仓库，在包含 `SKILL.md` 的**仓库根目录**执行。已装好 TeX 的用户也可以跳到[手动搭建](#手动搭建)。
 
-先运行检测命令查看缺少的组件。第二条命令会安装缺失的软件，在仓库旁新建 `my-thesis`，编译示例并用 VS Code 打开。安装可能需要联网、管理员授权、较大磁盘空间及较长时间。建议先阅读对应脚本。
+先运行检测命令查看缺少的组件。下方第二条命令以**学硕**为例，会安装缺失的软件，在仓库旁新建 `my-thesis`，编译示例并用 VS Code 打开。安装可能需要联网、管理员授权、较大磁盘空间及较长时间。建议先阅读对应脚本。
 
 **Windows PowerShell** · [查看脚本](scripts/setup.ps1)
 
 ~~~powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup.ps1 -Install -Project ..\my-thesis -Open
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup.ps1 -Install -Project ..\my-thesis -Degree academic-master -Open
 ~~~
 
 **macOS / Linux** · [查看脚本](scripts/setup.sh)
 
 ~~~sh
 sh scripts/setup.sh
-sh scripts/setup.sh --install --project ../my-thesis --open
+sh scripts/setup.sh --install --project ../my-thesis --degree academic-master --open
 ~~~
 
 | 选项 | Windows | macOS / Linux |
@@ -72,6 +138,7 @@ sh scripts/setup.sh --install --project ../my-thesis --open
 | 仅检测 | 无参数 | 无参数 |
 | 按需安装 | `-Install` | `--install` |
 | 新建并编译 | `-Project 路径` | `--project 路径` |
+| [选择学位](#degree-guide) | `-Degree academic-master` | `--degree academic-master` |
 | 编译后打开 VS Code | `-Open` | `--open` |
 | 跳过编辑器与插件 | `-NoEditor` | `--no-editor` |
 
@@ -120,6 +187,8 @@ cd ../my-thesis
 
 也可以手动复制 [assets/template](assets/template) 整个目录，保留隐藏的 `.vscode` 和 `.gitignore`。这样论文与模板仓库各自独立。
 
+直接复制模板会保留默认的**专硕**设置。学硕请先打开论文目录下的 `config/degree.tex`，将整行改为 `\input{config/degrees/academic-master}`。博士请使用[学位表](#degree-guide)中相应的参数替换 `academic-master`。
+
 ### 3. 一键安装 LaTeX Workshop 并打开 VS Code
 
 先安装 VS Code，并确认终端能运行 `code --version`。在刚复制的论文目录中操作。
@@ -161,7 +230,8 @@ latexmk -xelatex -synctex=1 -interaction=nonstopmode -halt-on-error -file-line-e
 
 新增章节时，在 `chapters/` 创建文件，例如 `discussion.tex`，再在 `main.tex` 的相应位置加入 `\include{chapters/discussion}`。图表索引由题注生成。正式写作时请替换示例文献、占位插图和表格。
 
-## 可选的 Codex Skill
+<a id="skill-install"></a>
+## 手动安装 Codex Skill
 
 将完整仓库目录以 `xduts-starter` 为名放入 `~/.codex/skills/`。若设置了 `CODEX_HOME`，使用其下的 `skills/` 目录。确认 `SKILL.md`、`scripts/` 和 `assets/` 位于同一级，再在自己的工作区调用。
 
@@ -196,7 +266,7 @@ Zotero 和 Better BibTeX。将个人库的“毕业论文”分类自动同步�
 保留手写文献，检查自动导出和编译结果。没有文献时不要编造条目。
 ~~~
 
-Windows 需要 Python 3.9+。下列命令二选一。新建工程时先编译基础示例，再配置文献。已有工程或上次仅文献步骤失败时只运行第二条。
+Windows 需要 Python 3.9+。下列命令二选一。新建示例默认专硕，学硕请在第一条命令末尾加 `-Degree academic-master`。新建工程时先编译基础示例，再配置文献。已有工程或上次仅文献步骤失败时只运行第二条。
 
 ~~~powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup.ps1 -Install -Project ..\my-thesis -Zotero -Collection "//毕业论文" -Open
@@ -267,3 +337,5 @@ python scripts/thesis.py create ../other-thesis --template ../school-template --
 欢迎提交 Issue 或 Pull Request。反馈排版问题时，请附系统、TeX 发行版、最小复现示例和脱敏后的首条错误。
 
 本仓库原创模板示例、配置和技能说明采用 [MIT License](LICENSE)。XDUTS、字体及其他第三方依赖按需另行安装，各自遵循原许可证。
+
+[模板目录](assets/template) · [Skill 说明](SKILL.md) · [MIT 许可证](LICENSE)
