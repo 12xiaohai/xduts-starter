@@ -1,11 +1,17 @@
 ---
 name: xduts-starter
-description: 为西安电子科技大学 XDUTS 本科和研究生论文创建通用 LaTeX 框架，维护章节、公式、图表、文献、前后置材料和 VS Code 编译配置。支持从零检测和安装 TeX Live、XDUTS、VS Code 与 LaTeX Workshop，自动生成工程、编译验证及打开编辑器。支持 TeX Live 和 XDUTS 版本检测、本科、学硕、专硕、学博、专博选择、正式稿与盲审草稿编译。支持 Windows 按需安装 Zotero 与 Better BibTeX、配置分类自动导出、合并手动导出的 BibTeX、保存论文 Git 本地版本，以及从用户提供的其他高校 LaTeX 模板新建工程。适用于新建工程、续写、审查或编译论文。
+description: 为西安电子科技大学 XDUTS 本科和研究生论文创建通用 LaTeX 框架，维护章节、公式、图表、文献、前后置材料和 VS Code 编译配置。支持从零检测和安装 TeX Live、XDUTS、VS Code 与 LaTeX Workshop，自动生成工程、编译验证及打开编辑器。支持 TeX Live 和 XDUTS 版本检测、本科、学硕、专硕、学博、专博选择、正式稿与盲审草稿编译。支持基础版与完整科研版、Zotero Connector 浏览器扩展安装引导、Windows 按需安装 Zotero 与 Better BibTeX、配置分类自动导出、合并手动导出的 BibTeX、保存论文 Git 本地版本，以及从用户提供的其他高校 LaTeX 模板新建工程。适用于新建工程、续写、审查或编译论文。
 ---
 
 # XDUTS 本科和研究生论文工作流
 
 按用户指定的范围工作。咨询时说明操作或问题，审阅时报告证据，需要搭建或写稿时才改文件。用用户的提交要求及适用院系的现行文件核对格式。
+
+## 安装模式
+
+- 默认基础版 basic。新建西电完整科研版时使用 -Mode full 或 --mode full，附加 -Collection "//分类名" 或 --collection "//分类名"。安装授权、平台依赖、Git 本地快照范围见 [README](README.md#research)。完整科研版会包含一次 Git 本地保存。不要重复调用单独安装步骤。
+- 已有西电工程升级时先核对快照范围和原导出分类，运行 python "<技能目录>/scripts/research.py" "<工程目录>" --collection "//分类名"。仅授权安装时追加 --install。部分失败时在原工程仅重试缺少的步骤。
+- 仅要 Zotero Connector 用 scripts/research.py --connector-only，禁止打开浏览器时追加 --no-browser。扩展由用户在常用浏览器确认，按 [验收步骤](README.md#connector) 区分已打开入口、已安装、收藏成功、分类导出和实际引用。不要报告未经验证的状态。
 
 ## 选择学校与工作流
 

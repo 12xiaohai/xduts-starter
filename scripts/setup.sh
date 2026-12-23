@@ -1,20 +1,28 @@
 #!/bin/sh
 set -eu
-install=0; editor=1; open=0; project=''; degree=''
+install=0; editor=1; open=0; project=''; degree=''; mode=basic; collection=//XDUTS; browser=1
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --install) install=1 ;;
+    --mode) shift; mode=${1:?missing mode} ;;
+    --collection) shift; collection=${1:?missing collection} ;;
+    --no-browser) browser=0 ;;
     --no-editor) editor=0 ;;
     --open) open=1 ;;
     --degree) shift; degree=${1:?missing degree} ;;
     --project) shift; project=${1:?missing project directory} ;;
-    *) echo "Usage: sh setup.sh [--install] [--no-editor] [--project NEW_DIR] [--degree PROFILE] [--open]" >&2; exit 2 ;;
+    *) echo "Usage: sh setup.sh [--install] [--no-editor] [--project NEW_DIR] [--degree PROFILE] [--mode basic|full] [--collection //NAME] [--no-browser] [--open]" >&2; exit 2 ;;
   esac
   shift
 done
 die() { echo "$*" >&2; exit 1; }
 has() { command -v "$1" >/dev/null 2>&1; }
 admin() { if [ "$(id -u)" = 0 ]; then "$@"; else sudo "$@"; fi; }
+case "$mode" in
+  basic) [ "$browser" = 1 ] || die '--no-browser requires --mode full.' ;;
+  full) [ -n "$project" ] || die 'Full mode requires --project. For existing projects use scripts/research.py.' ;;
+  *) die 'Expected --mode basic or --mode full.' ;;
+esac
 case "$degree" in
   '') degree=professional-master ;;
   undergraduate|professional-master|academic-master|academic-doctor|professional-doctor) [ -n "$project" ] || die '--degree needs --project.' ;;
@@ -106,5 +114,21 @@ if [ -n "$project" ]; then
   [ -s build/main.pdf ] && [ -s build/main.log ] || die 'PDF or log not generated.'
   if grep -Ei 'undefined (references|citations)|multiply defined|Missing character:' build/main.log; then die 'Review build/main.log.'; fi
   echo "Built $project/build/main.pdf"
+  result=0
+  if [ "$mode" = full ]; then
+    if has cygpath; then
+      # Preserve //collection names across Git Bash and native Windows Python.
+      set -- "$(cygpath -m "$base/scripts/research.py")" "$(cygpath -m "$project")" --collection "$collection"
+      export MSYS2_ARG_CONV_EXCL='//'
+    else
+      set -- "$base/scripts/research.py" "$project" --collection "$collection"
+    fi
+    if [ "$install" = 1 ]; then set -- "$@" --install; fi
+    if [ "$browser" = 0 ]; then set -- "$@" --no-browser; fi
+    if has python3; then python3 "$@" || result=$?
+    elif has python; then python "$@" || result=$?
+    else echo 'Python 3.9+ required for scripts/research.py.' >&2; result=1; fi
+  fi
   if [ "$open" = 1 ]; then code --new-window . main.tex; fi
+  [ "$result" = 0 ] || die 'Research setup incomplete. Keep the project and retry missing steps per README.'
 fi

@@ -1,8 +1,11 @@
 [CmdletBinding()]
 param([switch]$Install,[string]$Project,[switch]$Open,[switch]$NoEditor,[switch]$Zotero,[string]$Collection='//XDUTS',
       [ValidateSet('undergraduate','professional-master','academic-master','academic-doctor','professional-doctor')]
-      [string]$Degree='professional-master')
+      [string]$Degree='professional-master',
+      [ValidateSet('basic','full')][string]$Mode='basic',[switch]$NoBrowser)
 $ErrorActionPreference='Stop'
+if ($Mode -eq 'full' -and !$Project) { throw 'Full mode needs -Project. For existing projects run scripts/research.py.' }
+if ($NoBrowser -and $Mode -ne 'full') { throw 'Use -NoBrowser with -Mode full.' }
 if ($PSBoundParameters.ContainsKey('Degree') -and !$Project) { throw 'Use -Degree with -Project.' }
 if ($Zotero -and !$Project) { throw 'Use -Zotero with -Project. For existing projects run scripts/zotero.py.' }
 if ($Open -and (!$Project -or $NoEditor)) { throw 'Use -Open with -Project and an editor.' }
@@ -97,7 +100,15 @@ if($Project){
         if($LASTEXITCODE -or !(Test-Path build/main.pdf) -or (Get-Item build/main.pdf).Length -lt 5){throw 'Build failed. Check build/main.log.'}
         if(Select-String -Path build/main.log -Pattern 'undefined (references|citations)|multiply defined|Missing character:'){throw 'Check references and fonts in build/main.log.'}
         Write-Host "Built $((Resolve-Path build/main.pdf).Path)"
-        if($Zotero){
+        if($Mode -eq 'full'){
+            $options=@((Join-Path $PSScriptRoot 'research.py'),$PWD.Path,'--collection',$Collection)
+            if($Install){$options+='--install'}
+            if($NoBrowser){$options+='--no-browser'}
+            if(Has-App 'py'){ & py -3 @options }
+            elseif(Has-App 'python'){ & python @options }
+            else {throw 'Python 3.9+ required. Run scripts/research.py on this existing project after installing Python.'}
+            $researchExit=$LASTEXITCODE
+        } elseif($Zotero){
             $options=@((Join-Path $PSScriptRoot 'zotero.py'),$PWD.Path,'--collection',$Collection,'--wait','10')
             if($Install){$options+='--install'}
             if(Has-App 'py'){ & py -3 @options }
@@ -106,5 +117,6 @@ if($Project){
             if($LASTEXITCODE){throw 'Zotero setup incomplete. Retry scripts/zotero.py on this existing project.'}
         }
         if($Open){ & code --new-window . main.tex; if($LASTEXITCODE){throw 'VS Code launch failed.'} }
+        if($Mode -eq 'full' -and $researchExit){throw 'Research setup incomplete. Keep the project and retry missing steps per README.'}
     } finally {Pop-Location}
 }

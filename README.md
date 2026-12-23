@@ -2,11 +2,23 @@
 
 用 Codex 或命令行创建西安电子科技大学 LaTeX 论文工程，支持 **本科、学硕、专硕、学博、专博**。工程基于 [XDUTS](https://ctan.org/pkg/xduts)，包含中英文摘要、章节、图表、公式、参考文献、附录和 VS Code 编译配置。
 
-[本科快速开始](#undergraduate) · [已有论文，切换学位或生成盲审稿](#existing) · [不用 Codex，直接运行脚本](#自动搭建环境) · [修改论文内容](#从哪里开始改) · [Zotero 和 Git](#workflows) · [常见问题](#常见问题)
+[选择安装模式](#modes) · [安装 Zotero Connector](#connector) · [本科快速开始](#undergraduate) · [已有论文，切换学位或生成盲审稿](#existing) · [不用 Codex，直接运行脚本](#自动搭建环境) · [修改论文内容](#从哪里开始改) · [Zotero 和 Git](#workflows) · [常见问题](#常见问题)
+
+<a id="modes"></a>
+## 先选安装模式
+
+| 模式 | 适合谁 | 会做什么 |
+|---|---|---|
+| **基础版 basic（默认）** | 先写论文、编译 PDF | 检查 TeX Live 或 MacTeX、XDUTS、BibTeX、VS Code 和 LaTeX Workshop。新建工程并编译，不启动文献或 Git 流程 |
+| **完整科研版 full** | 想从浏览器收藏文献并保存写作版本 | 基础版加 Zotero、Better BibTeX 分类导出、浏览器 Connector 安装引导和 Git 本地源码快照 |
+
+两种模式都支持本科、学硕、专硕、学博、专博。**第一次只想看到 PDF，选基础版即可。** 后续可以在原工程[补齐完整科研版](#research)，无需重建。
+
+完整科研版需要 Python 3.9+ 和有效的 Git 提交身份。Windows 可用 WinGet 按需安装 Git 和 Zotero，并尝试安装 Better BibTeX。macOS、Linux 请先安装并启动已启用 Better BibTeX 的 Zotero，脚本可用 Homebrew 或 apt-get 补装 Git。浏览器扩展由本人确认安装。脚本不会登录账号、创建远程仓库或推送论文。
 
 ## 第一次使用，给 Codex 发两条消息
 
-准备好能操作本机文件、运行命令的 Codex。第一步所有人通用，第二步按论文类型选择一段提示词。安装软件可能需要联网和管理员授权，首次安装完整 TeX Live 请预留磁盘空间和下载时间。已有论文请直接看[已有工程](#existing)。
+准备好能操作本机文件、运行命令的 Codex。第一步所有人通用，第二步只选一段提示词，基础版按学位选，完整科研版替换示例中的学位。安装软件可能需要联网和管理员授权，首次安装完整 TeX Live 请预留磁盘空间和下载时间。已有论文请直接看[已有工程](#existing)。
 
 ### 第一步　安装 Skill
 
@@ -23,10 +35,23 @@ https://github.com/12xiaohai/xduts-starter.git
 
 安装完成后新开对话，输入 `$xduts-starter` 查看能否选中。找不到时重启 Codex，再按[手动安装说明](#skill-install)检查目录。
 
-### 第二步　创建工程并生成第一份 PDF
+### 第二步　选择一种模式，创建工程
+
+#### 完整科研版（以学硕为例）
+
+~~~text
+使用 $xduts-starter 完整科研版（full），在桌面新建 xdu-thesis，
+创建西安电子科技大学学硕毕业论文工程。请按需安装依赖、编译并打开 VS Code。
+将 Zotero 个人库“毕业论文”分类通过 Better BibTeX 自动导出到工程，
+打开 Zotero Connector 官方安装页，告诉我如何确认扩展和测试收藏。
+初始化 Git 并保存一次本地源码快照，不推送。请分别报告 PDF、文献导出、
+浏览器扩展和 Git 的实际状态。已有同名目录时不要覆盖。
+~~~
+
+将“学硕”换成自己的学位类型即可。完成后按[浏览器收藏验收步骤](#connector)检查。下面两条是基础版示例，无需重复执行。
 
 <a id="undergraduate"></a>
-#### 本科毕业设计（论文）
+#### 基础版 · 本科毕业设计（论文）
 
 ~~~text
 使用 $xduts-starter，在桌面新建 xdu-thesis，创建西安电子科技大学
@@ -37,7 +62,7 @@ https://github.com/12xiaohai/xduts-starter.git
 
 本科示例按校内指导设置。把 `config/shared.example.tex` 复制为 `config/shared.tex`，填写题目、专业。把 `config/local.example.tex` 复制为 `config/local.tex`，填写学院、班级号、学号、姓名和指导教师。已有副本请直接编辑。校外指导请按学院要求核对校内外导师字段。此入口用于毕业论文，开题报告另用 `xduugtp`。
 
-#### 学硕、专硕、学博和专博
+#### 基础版 · 学硕、专硕、学博和专博
 
 **学硕直接复制下面这段。** 其他同学将“学术型硕士（学硕）”换成“专业型硕士（专硕）”“学术型博士（学博）”或“专业型博士（专博）”。省略学位时，脚本默认创建专硕工程。
 
@@ -55,15 +80,6 @@ https://github.com/12xiaohai/xduts-starter.git
 1. 在 VS Code 左侧找到 `main.tex` 和 `chapters/`。如果只看到 `SKILL.md` 和 `scripts/`，请打开桌面的 `xdu-thesis` 目录。
 2. 本科请打开 `main.tex`，核对首个文档类命令为 `\documentclass{xduugthesis}`。研究生打开 `config/degree.tex`。学硕应指向 `config/degrees/academic-master`，对应[硕士、学术](assets/template/config/degrees/academic-master.tex)。
 3. 打开 `build/main.pdf`，核对封面、题名页和目录。示例中的“待填写”需要自行补充。修改 `chapters/introduction.tex` 中的一句话并保存，确认 PDF 更新。
-
-**想同时使用 Zotero 和 Git？** 可以在第二条消息末尾追加下面一段，或在工程创建成功后单独发送。基础编译不需要这些工具。扩展功能需 Python 3.9+，Git 保存版本需要可用的提交身份，首次安装插件可能需要确认。
-
-~~~text
-请在桌面已有的 xdu-thesis 工程中配置 Zotero 和 Better BibTeX，
-按需安装缺失组件，将个人库的“毕业论文”分类自动导出到工程。
-核对导出状态，保留手写文献。检查 Git 环境，启用本地版本管理，
-验证成功后保存一次源码快照，不推送到远端。
-~~~
 
 <a id="existing"></a>
 ## 已有工程，继续写作或切换学位
@@ -164,6 +180,8 @@ sh scripts/setup.sh --install --project ../my-thesis --degree academic-master --
 
 | 选项 | Windows | macOS / Linux |
 | --- | --- | --- |
+| 选择安装模式 | `-Mode basic` 或 `-Mode full` | `--mode basic` 或 `--mode full` |
+| 完整版只打印扩展链接 | `-NoBrowser` | `--no-browser` |
 | 仅检测 | 无参数 | 无参数 |
 | 按需安装 | `-Install` | `--install` |
 | 新建并编译 | `-Project 路径` | `--project 路径` |
@@ -172,6 +190,37 @@ sh scripts/setup.sh --install --project ../my-thesis --degree academic-master --
 | 跳过编辑器与插件 | `-NoEditor` | `--no-editor` |
 
 仅修复环境时省略新建和打开选项。新建路径应尚不存在，脚本拒绝覆盖已有目录。若编译失败，进入已创建的目录，检查 `build/main.log` 后使用下方编译命令重试。
+
+<a id="research"></a>
+### 完整科研版命令与已有工程升级
+
+以下命令从仓库根目录执行。**新建工程** 时按系统选一条，替换路径、学位和分类名。基础版用上方命令即可，省略模式等同于 basic。full 必须指定新工程路径。是否安装缺失软件由 -Install 或 --install 控制。
+
+~~~powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup.ps1 -Mode full -Install -Degree academic-master -Project ..\my-thesis -Collection "//毕业论文" -Open
+~~~
+
+~~~sh
+sh scripts/setup.sh --mode full --install --degree academic-master --project ../my-thesis --collection "//毕业论文" --open
+~~~
+
+**已有工程** 请先检查待提交的源文件，再对 Codex 说「使用 $xduts-starter 给桌面已有的 xdu-thesis 补齐完整科研版，使用 Zotero 分类 //毕业论文，保留原稿，只保存本地版本」。也可直接运行下方命令。请将路径换成实际论文目录，macOS/Linux 可将 python 换成 python3。
+
+~~~sh
+python scripts/research.py ../my-thesis --install --collection "//毕业论文"
+~~~
+
+该命令会尝试保存指定范围的源码快照、注册文献导出并打开扩展入口。默认分类为 //XDUTS。已配置过导出时沿用原分类。使用 --no-browser 可只打印扩展链接。已有工程不重新编译。Git 不会定时提交，后续保存方法见[本地版本](#保存西电工程的本地版本)。
+
+**部分步骤失败时保留已生成的工程和 PDF**。检查终端中的 Git、Zotero / Better BibTeX、Connector 分项输出，仅重试缺少的步骤。Git 身份未配置时先设置自己的提交身份，再执行下方 snapshot 命令。文献未导出时按[文献同步说明](#workflows)排查。扩展已安装可直接测试收藏。
+
+<a id="connector"></a>
+### 安装和验证 Zotero Connector
+
+1. 完整版在 Windows 尝试识别默认浏览器并打开 [Chrome 商店](https://chromewebstore.google.com/detail/zotero-connector/ekhagklcjbdpajgpjgmbionohlpdbjgc) 或 [Edge 商店](https://microsoftedge.microsoft.com/addons/detail/nmhdhpibnnopknkmonacoephklnflpho)。其他情况打开 [Zotero 官方下载页](https://www.zotero.org/download/)，找到 Zotero Connector。Firefox 也从此处安装。Safari 用户安装 Zotero 后，在 Safari 设置的扩展面板中启用。
+2. 在日常查文献的浏览器和用户配置中确认添加扩展。只想打开安装入口时运行 `python scripts/research.py --connector-only`。打开页面不代表已安装，脚本不会自动确认权限。
+3. 保持 Zotero 桌面端运行，打开一篇论文的详情页，点击 Connector 图标，将文献保存到前面配置的分类。确认 Zotero 中出现该文献，再等待 `private/bbt.bib` 中出现对应引用键。
+4. 在正文写入 `\cite{实际引用键}`，保存并重新编译，核对 PDF 的引用和参考文献。Connector 负责收藏，Better BibTeX 负责导出，添加文献不会自动改写正文。若收藏成功却没有导出，检查保存分类和 Better BibTeX 的 Automatic exports。
 
 ### 平台支持与安装范围
 
