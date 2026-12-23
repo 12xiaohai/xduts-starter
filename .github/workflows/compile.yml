@@ -18,6 +18,15 @@ jobs:
         run: |
           python3 scripts/thesis.py create sample --degree ${{ matrix.degree }}
           echo '\xdusetup{info={author={TestIdentity},student-id={987654321012}}}' > sample/config/local.tex
+      - name: Prepare proposal and midterm inputs
+        run: |
+          python3 scripts/stages.py init sample
+          echo '\cite{lamport1994latex}' >> sample/private/stages/materials/review.tex
+          if [ '${{ matrix.degree }}' != undergraduate ]; then
+            for stage in proposal midterm; do
+              python3 scripts/stages.py fetch sample "$stage" || python3 scripts/stages.py fetch sample "$stage"
+            done
+          fi
       - name: Exercise vector examples and source checks
         run: |
           printf 'x,y\n1,2\n2,3\n3,2\n' > "$RUNNER_TEMP/example.csv"
@@ -57,6 +66,17 @@ jobs:
               test -s "$out/$entry.log"
               if grep -Ei "undefined (references|citations)|multiply defined|Missing character:" "$out/$entry.log"; then exit 1; fi
             done'
+      - name: Compile proposal and midterm with sample data
+        run: |
+          preview=--preview
+          if [ '${{ matrix.degree }}' = undergraduate ]; then preview=; fi
+          docker run --rm --network none -v "$PWD/sample:/work" -v "$PWD/scripts:/scripts:ro" \
+            -v "$RUNNER_TEMP/texfonts:/texfonts:ro" -e TEXMFHOME=/texfonts -e PREVIEW="$preview" \
+            -w /work texlive/texlive:latest bash -ec '
+              python3 /scripts/stages.py build . proposal $PREVIEW
+              python3 /scripts/stages.py build . midterm $PREVIEW
+              grep -q lamport1994latex build/proposal*/proposal.bbl
+              if grep -Ei "undefined (references|citations)|Missing character:" build/proposal*/proposal.log build/midterm*/midterm.log; then exit 1; fi'
       - name: Report the first TeX failure
         if: failure()
         run: |
