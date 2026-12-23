@@ -162,6 +162,21 @@ def render(root, name, stage, cls, bib):
         lines.append(r"\documentclass[" + CODES[name] + "]{" + cls + "}")
     elif stage == "proposal":
         lines.append(r"\documentclass{xduugtp}")
+        # Some xeCJK releases carry a paragraph ID out of a group even
+        # when the corresponding slot disappeared in a proposal table.
+        lines.append(r"""
+\ExplSyntaxOn
+\cs_if_exist:NT \__xeCJK_boundary_par_carry:
+  {
+    \cs_new_eq:NN \starter_saved_carry: \__xeCJK_boundary_par_carry:
+    \cs_set_protected:Npn \__xeCJK_boundary_par_carry:
+      {
+        \tl_if_exist:cT
+          { g__xeCJK_boundary_par_level_ \int_eval:n { \tex_currentgrouplevel:D + 1 } _tl }
+          { \starter_saved_carry: }
+      }
+  }
+\ExplSyntaxOff""")
         fields = ["author", "student-id", "major", "department", "supervisor"]
         info = ",".join(k + "={" + values.get(k, "待填写") + "}" for k in fields)
         lines.append(r"\xdusetup{style={cjk-font=fandol,latin-font=gyre,bib-backend=bibtex},"
@@ -176,6 +191,22 @@ def render(root, name, stage, cls, bib):
         # The upstream proposal calls \bibliography{xdupgtp} inside xtyj.
         lines += [r"\let\originalStageBib\bibliography",
                   r"\renewcommand{\bibliography}[1]{\originalStageBib{" + bib + "}}"]
+    if stage == "proposal":
+        # Empty starter drafts have no citation keys. Avoid sending an empty
+        # job to BibTeX. Both report classes use natbib with the BibTeX backend.
+        lines.append(r"""
+\makeatletter
+\AtBeginDocument{%
+  \@ifundefined{NAT@sort@cites}{}{%
+    \let\stageSortCites\NAT@sort@cites
+    \def\NAT@sort@cites{\global\let\stageCited\@empty\stageSortCites}%
+    \let\stageNoCite\nocite
+    \def\nocite{\global\let\stageCited\@empty\stageNoCite}%
+    \let\stagePrintBib\bibliography
+    \renewcommand{\bibliography}[1]{\ifdefined\stageCited\stagePrintBib{#1}\fi}%
+  }%
+}
+\makeatother""")
     mapping = {"studentNo": "student-id", "thesisTitleOne": "title", "authorName": "author",
                "major": "major", "submajor": "sub-major", "school": "department",
                "advisorName": "supervisor"}

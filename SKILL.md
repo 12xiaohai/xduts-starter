@@ -1,6 +1,6 @@
 ---
 name: xduts-starter
-description: 为西安电子科技大学 XDUTS 本科和研究生论文创建通用 LaTeX 框架，维护章节、公式、图表、文献、前后置材料和 VS Code 编译配置。支持从零检测和安装 TeX Live、XDUTS、VS Code 与 LaTeX Workshop，自动生成工程、编译验证及打开编辑器。支持 TeX Live 和 XDUTS 版本检测、本科、学硕、专硕、学博、专博选择、正式稿与盲审草稿编译。支持跨对话进度记录、个性化大纲、学术表达和源码预检、Git 章节恢复、TikZ 流程图及 CSV 科研绘图。支持中文环境体检、日志诊断、文献校验、盲审 PDF 隐私检查、基础版与完整科研版、Zotero Connector 浏览器扩展安装引导、Windows 按需安装 Zotero 与 Better BibTeX、配置分类自动导出、合并手动导出的 BibTeX、保存论文 Git 本地版本，以及从用户提供的其他高校 LaTeX 模板新建工程。适用于新建工程、续写、审查或编译论文。
+description: 制作西电本科开题、中期整理稿和研究生开题报告、中期考核表，跨阶段复用研究资料。为西安电子科技大学 XDUTS 本科和研究生论文创建通用 LaTeX 框架，维护章节、公式、图表、文献、前后置材料和 VS Code 编译配置。支持从零检测和安装 TeX Live、XDUTS、VS Code 与 LaTeX Workshop，自动生成工程、编译验证及打开编辑器。支持 TeX Live 和 XDUTS 版本检测、本科、学硕、专硕、学博、专博选择、正式稿与盲审草稿编译。支持跨对话进度记录、个性化大纲、学术表达和源码预检、Git 章节恢复、TikZ 流程图及 CSV 科研绘图。支持中文环境体检、日志诊断、文献校验、盲审 PDF 隐私检查、基础版与完整科研版、Zotero Connector 浏览器扩展安装引导、Windows 按需安装 Zotero 与 Better BibTeX、配置分类自动导出、合并手动导出的 BibTeX、保存论文 Git 本地版本，以及从用户提供的其他高校 LaTeX 模板新建工程。适用于新建工程、续写、审查或编译论文。
 ---
 
 # XDUTS 本科和研究生论文工作流
@@ -27,10 +27,17 @@ description: 为西安电子科技大学 XDUTS 本科和研究生论文创建通
 - 区分版本检测、注册、首次导出与变更验证。检查 private/bbt.bib 和手写库，使用 thesis.py build 编译。没有实际变更证据时仅报告注册和文件状态。若需用户确认插件，在原工程继续，避免重复新建。没有条目时不要编造。仅提供静态 .bib 时沿用 private/zotero.bib 和 sync 合并流程。
 - 仅当用户要求版本管理或备份时，在每次约定的工作完成后检查拟提交的文件及隐私范围，再用 snapshot 保存，报告提交号及未纳入的内容。已暂存、身份缺失或冲突时保留现状，说明原因。不要推送或更改全局 Git 设置。要恢复时先查看历史，优先将指定版本导出到新位置。
 
+## 开题、中期和资料复用
+
+- 先读 [README 阶段指南](README.md#stages)。仅西电 Starter 工程适用。报告需要 Python 3.9+。区分本科、学硕、专硕、学博和专博。新项目按原基础版或完整版流程创建，已有工程检查学位，不重复创建或切换。初始化只执行一次 `python scripts/stages.py init "<工程>"`。已有 private/stages 时查看 degree.txt 和现有内容，不重置。
+- 按需读取 config/shared.tex、config/local.tex、private/stages/details.tex 和本阶段 local.tex，资料与计划写在 private/stages/materials 下，排版入口为 proposal/body.tex 或 midterm/body.tex。先检查已有文件，已提交的开题稿需冻结相关片段或另存快照。中期逐项对照 goals、plan 与用户提供的证据，分开记录 completed、changes、next、outputs。不要编造结果、文献、导师意见、签名、分数及结论。
+- 在技能目录调用 `python scripts/stages.py build "<工程>" proposal` 或将 proposal 换成 midterm。研究生按需加 --fetch 下载校验固定文档类。缺少原版字体时加 --preview，说明仅为替代字体稿。本科开题使用 xduugtp，本科中期只能提供整理稿，按当年学院表格转填。检查各自 build 子目录中的 PDF、日志、引用、长标题、表格和空白意见栏。报告阶段、学位、预览状态、输出路径与待核实字段。不能拿 main.pdf 代替报告。
+- 论文复用用 `python scripts/stages.py export "<工程>" review`，其他材料名见 README。逐份检查 chapters/reused 副本中的个人信息、时态、引用和证据后按用户要求合入。不能将阶段入口或带身份的整份报告自动并入盲审。private 中的材料未纳入默认 Git 快照，提醒另行备份。
+
 ## 西电版本、学位与审稿
 
 - 依据和命令见 [README](README.md)。搭建前后在 Python 3.9+ 可用时运行 python "<技能目录>/scripts/versions.py"。需要查询更新时追加 --updates。区分本地版本、仓库更新和发行版年份，报告未知项。不要自行卸载或全量更新。
-- 本科毕业设计（论文）使用 undergraduate，Windows 传 -Degree undergraduate，Unix 传 --degree undergraduate，仅复制用 scripts/thesis.py create "<新目录>" --degree undergraduate。检查 xduugthesis.cls，版本检测追加 --undergraduate。确认专业、班级号、学号及导师，示例按校内指导配置。开题报告 xduugtp 不在此流程内。本科与研究生之间新建独立工程后迁移内容，禁止仅修改 degree.tex。
+- 本科毕业设计（论文）使用 undergraduate，Windows 传 -Degree undergraduate，Unix 传 --degree undergraduate，仅复制用 scripts/thesis.py create "<新目录>" --degree undergraduate。检查 xduugthesis.cls，版本检测追加 --undergraduate。确认专业、班级号、学号及导师，示例按校内指导配置。本科开题使用下方独立阶段命令。本科与研究生之间新建独立工程后迁移内容，禁止仅修改 degree.tex。
 - 专硕 professional-master、学硕 academic-master、学博 academic-doctor、专博 professional-doctor。仅说博士时确认类型，已有工程保留原类型。新建时附加 -Degree 或 --degree 和对应值。切换新版已有工程用 scripts/thesis.py degree "<工程目录>" --degree 类型。检查实际学位、领域或学科、导师和保密级别。
 - 共用题目和学科写入 config/shared.tex，按 shared.example.tex 创建。身份资料仅放 config/local.tex。生成盲审草稿用 scripts/thesis.py build "<工程目录>" --mode blind，核对 build/blind/blind.pdf。正式稿用 --mode formal，核对 build/main.pdf。旧工程缺少盲审入口时不要拿正式稿充当盲审稿。逐项检查 PDF 属性、封面、声明签名、正文、图表、成果和附录中的身份线索，披露未检查项，不保证匿名合规。
 

@@ -21,7 +21,6 @@ jobs:
       - name: Prepare proposal and midterm inputs
         run: |
           python3 scripts/stages.py init sample
-          echo '\cite{lamport1994latex}' >> sample/private/stages/materials/review.tex
           if [ '${{ matrix.degree }}' != undergraduate ]; then
             for stage in proposal midterm; do
               python3 scripts/stages.py fetch sample "$stage" || python3 scripts/stages.py fetch sample "$stage"
@@ -74,6 +73,8 @@ jobs:
             -v "$RUNNER_TEMP/texfonts:/texfonts:ro" -e TEXMFHOME=/texfonts -e PREVIEW="$preview" \
             -w /work texlive/texlive:latest bash -ec '
               python3 /scripts/stages.py build . proposal $PREVIEW
+              echo "\cite{lamport1994latex}" >> private/stages/materials/review.tex
+              python3 /scripts/stages.py build . proposal $PREVIEW
               python3 /scripts/stages.py build . midterm $PREVIEW
               grep -q lamport1994latex build/proposal*/proposal.bbl
               if grep -Ei "undefined (references|citations)|Missing character:" build/proposal*/proposal.log build/midterm*/midterm.log; then exit 1; fi'
@@ -85,7 +86,8 @@ jobs:
           import re
           for log in Path("sample/build").rglob("*.log"):
               lines = log.read_text(errors="replace").splitlines()
-              line = next((i for i, s in enumerate(lines) if re.search(r"^!|:\d+: |Error:|Missing character:|undefined (citations|references)", s)), max(0,len(lines)-15))
+              line = next((i for i, s in enumerate(lines) if re.search(r"^!|:\d+: |Error:|Missing character:|undefined (citations|references)", s)), None)
+              if line is None: continue
               msg = " ".join(lines[line:line+10])[:700].replace("%","%25")
               print(f"::error::{log} {msg}")
           PY
