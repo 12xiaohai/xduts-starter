@@ -25,7 +25,7 @@
 % Prefer the Windows font set only when all three families are available.
 \IfFontExistsTF{Times New Roman}{%
   \IfFontExistsTF{Arial}{%
-    \IfFontExistsTF{Courier New}{\xdusetup{style={latin-font=tac}}}{}%
+    \IfFontExistsTF{Consolas}{\xdusetup{style={latin-font=tac}}}{}%
   }{}%
 }{}%
 \IfFileExists{private/combined.bib}{\xdusetup{info={bib-resource={private/combined.bib}}}}{}
