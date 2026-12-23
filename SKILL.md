@@ -1,6 +1,6 @@
 ---
 name: xduts-starter
-description: 为西安电子科技大学 XDUTS 本科和研究生论文创建通用 LaTeX 框架，维护章节、公式、图表、文献、前后置材料和 VS Code 编译配置。支持从零检测和安装 TeX Live、XDUTS、VS Code 与 LaTeX Workshop，自动生成工程、编译验证及打开编辑器。支持 TeX Live 和 XDUTS 版本检测、本科、学硕、专硕、学博、专博选择、正式稿与盲审草稿编译。支持中文环境体检、日志诊断、文献校验、盲审 PDF 隐私检查、基础版与完整科研版、Zotero Connector 浏览器扩展安装引导、Windows 按需安装 Zotero 与 Better BibTeX、配置分类自动导出、合并手动导出的 BibTeX、保存论文 Git 本地版本，以及从用户提供的其他高校 LaTeX 模板新建工程。适用于新建工程、续写、审查或编译论文。
+description: 为西安电子科技大学 XDUTS 本科和研究生论文创建通用 LaTeX 框架，维护章节、公式、图表、文献、前后置材料和 VS Code 编译配置。支持从零检测和安装 TeX Live、XDUTS、VS Code 与 LaTeX Workshop，自动生成工程、编译验证及打开编辑器。支持 TeX Live 和 XDUTS 版本检测、本科、学硕、专硕、学博、专博选择、正式稿与盲审草稿编译。支持跨对话进度记录、个性化大纲、学术表达和源码预检、Git 章节恢复、TikZ 流程图及 CSV 科研绘图。支持中文环境体检、日志诊断、文献校验、盲审 PDF 隐私检查、基础版与完整科研版、Zotero Connector 浏览器扩展安装引导、Windows 按需安装 Zotero 与 Better BibTeX、配置分类自动导出、合并手动导出的 BibTeX、保存论文 Git 本地版本，以及从用户提供的其他高校 LaTeX 模板新建工程。适用于新建工程、续写、审查或编译论文。
 ---
 
 # XDUTS 本科和研究生论文工作流
@@ -55,6 +55,16 @@ description: 为西安电子科技大学 XDUTS 本科和研究生论文创建通
 ## VS Code 与插件
 
 保留模板中的 .vscode/extensions.json 和 settings.json。用户要求安装并打开时，先确认 code --version，在复制后的论文目录运行 Windows 的 open-vscode.cmd 或 macOS / Linux 的 sh ./open-vscode.sh。启动脚本检查 james-yu.latex-workshop，缺少时安装，随后打开目录和 main.tex。用 code --list-extensions 确认安装结果。只要求配置推荐时不执行安装。已有工程合并推荐和编译配方，保留其他插件、个人设置和已有文件。TeX 发行版需单独核对。
+
+## 续写、审阅与绘图
+
+按需读取 [写作命令与示例](README.md#writing)。在技能根目录运行 Python 脚本，工程和数据使用绝对路径。只在用户选定的独立工程操作。
+
+- 续写时先运行 scripts/writing.py resume，结合当前源码和 Git 改动核实上次记录。记忆只作为参考，冲突以用户当前要求和实际材料为准。启用进度记录后，每次实质修改并检查完毕再执行 note --done 和 --next，注明已验证与未验证事项，不记录凭据、个人身份和未公开原始数据。只审阅时不写文件。
+- 拟定大纲时先核实学位、研究方向、方法、现有证据及学院要求。为每章说明问题、证据、预期图表和缺口。根据研究实际用 outline --topic、--kind 及重复 --chapter 生成完整自定义章节列表。学术型关注理论与证据，专业型关注应用边界与验证，本科突出个人实现，博士逐项对应贡献和验证。仅在要求启用时运行 activate；已有改稿只提出逐章合并方案。
+- 运行 scripts/preflight.py，按需追加 --language 或 --blind。逐项核实提示是否为注释、示例、宏展开或配置覆盖。审稿按文件行号、原句、问题、证据和修改建议输出。对照方法、图表与摘要核查变量、单位、数据、因果和对比基线。未提供来源则标为待核，保持数值、引用、结论强度和作者原意。只要求审查时不直接改稿。
+- 需要科研图时使用 writing.py plot。按数据选择 line、bar、scatter，流程用 flow。先核对列名、单位、行序和缺失值。不得捏造或自行插值。用户要求插入时在正文加入对应 input、ref，确认标签唯一、题注正确，再编译检查图片与坐标轴。图源包含数据，未经授权不得公开。
+- 版本比较用 history 和 diff。恢复章节先核对提交号和相对路径，再 recover 到 .thesis/recovered，报告新旧差异和副本位置，不覆盖当前文件。与用户确认前不把恢复稿合并回正文。
 
 ## 写作与校核
 
