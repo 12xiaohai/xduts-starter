@@ -1,0 +1,47 @@
+name: XDUTS PDF checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        degree: [undergraduate, academic-master, professional-master, academic-doctor, professional-doctor]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Create clean sample with synthetic identity
+        run: |
+          python3 scripts/thesis.py create sample --degree ${{ matrix.degree }}
+          echo '\xdusetup{info={author={TestIdentity},student-id={987654321012}}}' > sample/config/local.tex
+      - name: Compile both entries with TeX Live
+        run: |
+          docker run --rm --network none -v "$PWD/sample:/work" -w /work texlive/texlive:latest bash -ec '
+            for entry in main blind; do
+              out=build
+              if [ "$entry" = blind ]; then out=build/blind; fi
+              mkdir -p "$out/chapters"
+              latexmk -xelatex -interaction=nonstopmode -halt-on-error -file-line-error -outdir="$out" "$entry.tex"
+              test -s "$out/$entry.pdf"
+              test -s "$out/$entry.bbl"
+              test -s "$out/$entry.log"
+              if grep -Ei "undefined (references|citations)|multiply defined|Missing character:" "$out/$entry.log"; then exit 1; fi
+            done'
+      - name: Validate generated PDFs
+        run: |
+          for file in sample/build/main.pdf sample/build/blind/blind.pdf; do
+            test "$(head -c 5 "$file")" = "%PDF-"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sample-${{ matrix.degree }}
+          retention-days: 7
+          path: |
+            sample/build/**/*.pdf
+            sample/build/**/*.log
+            sample/build/**/*.blg
