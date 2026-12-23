@@ -18,18 +18,22 @@ jobs:
         run: |
           python3 scripts/thesis.py create sample --degree ${{ matrix.degree }}
           echo '\xdusetup{info={author={TestIdentity},student-id={987654321012}}}' > sample/config/local.tex
+      - name: Prepare TeX Live font packages
+        run: |
+          mkdir -p "$RUNNER_TEMP/texfonts"
+          for package in fandol tex-gyre; do
+            for mirror in https://mirrors.ctan.org https://ctan.math.illinois.edu https://mirrors.mit.edu/CTAN; do
+              if curl --retry 2 -fsSL --max-time 50 "$mirror/systems/texlive/tlnet/archive/$package.tar.xz" -o "$RUNNER_TEMP/$package.tar.xz" &&
+                 tar -xJf "$RUNNER_TEMP/$package.tar.xz" -C "$RUNNER_TEMP/texfonts" --wildcards 'texmf-dist/fonts/opentype/*'; then break; fi
+            done
+          done
+          find "$RUNNER_TEMP/texfonts" -name '*.otf' | head -60
       - name: Compile both entries with TeX Live
         run: |
-          docker run --rm --network none -v "$PWD/sample:/work" -w /work texlive/texlive:latest bash -ec '
-            mkdir -p /usr/local/share/fonts/xduts
-            for font in FandolSong-Regular.otf texgyretermes-regular.otf; do
-              path=$(kpsewhich "$font")
-              echo "$path"
-              cp "$(dirname "$path")"/*.otf /usr/local/share/fonts/xduts/
-            done
-            fc-cache -f /usr/local/share/fonts/xduts
-            fc-list | grep -Ei "Fandol|TeX Gyre Termes" || true
-            grep -in "fandol" "$(kpsewhich xdufont.sty)" || true
+          docker run --rm --network none -v "$PWD/sample:/work" -v "$RUNNER_TEMP/texfonts:/texfonts:ro" -w /work texlive/texlive:latest bash -ec '
+            export TEXMFHOME=/texfonts/texmf-dist
+            kpsewhich FandolSong-Regular.otf
+            kpsewhich texgyretermes-regular.otf
             for entry in main blind; do
               out=build
               if [ "$entry" = blind ]; then out=build/blind; fi
