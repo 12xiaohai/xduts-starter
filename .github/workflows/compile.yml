@@ -22,15 +22,17 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/texfonts"
           for package in fandol tex-gyre; do
+            mkdir -p "$RUNNER_TEMP/texfonts/fonts/opentype/$package"
             folder=fonts
             if [ "$package" = fandol ]; then folder=obsolete/fonts; fi
-            for mirror in https://mirrors.mit.edu/CTAN https://ctan.math.illinois.edu https://mirrors.ctan.org; do
+            for mirror in https://ctan.math.illinois.edu https://mirrors.mit.edu/CTAN https://mirrors.ctan.org; do
               if curl --retry 1 -fsSL --max-time 45 "$mirror/$folder/$package.zip" -o "$RUNNER_TEMP/$package.zip" &&
                  { [ "$package" != fandol ] || echo "9dedbe62c740eb9c8234c601ab9537907d81044a7942bbfb1626b089bec83839  $RUNNER_TEMP/$package.zip" | sha256sum -c -; } &&
                  unzip -joq "$RUNNER_TEMP/$package.zip" "*.otf" -d "$RUNNER_TEMP/texfonts/fonts/opentype/$package"; then break; fi
             done
           done
-          find "$RUNNER_TEMP/texfonts" -name '*.otf'
+          test -s "$RUNNER_TEMP/texfonts/fonts/opentype/fandol/FandolSong-Regular.otf"
+          test -s "$RUNNER_TEMP/texfonts/fonts/opentype/tex-gyre/texgyretermes-regular.otf"
       - name: Compile both entries with TeX Live
         run: |
           docker run --rm --network none -v "$PWD/sample:/work" -v "$RUNNER_TEMP/texfonts:/texfonts:ro" -w /work texlive/texlive:latest bash -ec '
