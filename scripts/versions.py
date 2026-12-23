@@ -24,14 +24,14 @@ def query(name, *args):
 
 def class_version(text):
     clean = re.sub(r"%[^\n]*", "", text)
-    match = re.search(r"\\ProvidesExplClass\s*\{xdupgthesis\}\s*\{([^}]+)\}\s*\{([^}]+)\}", clean)
+    match = re.search(r"\\ProvidesExplClass\s*\{xdu(?:pg|ug)thesis\}\s*\{([^}]+)\}\s*\{([^}]+)\}", clean)
     if match:
         return f"{match[2]} ({match[1]})"
-    match = re.search(r"\\ProvidesClass\s*\{xdupgthesis\}\s*\[([^\]]+)\]", clean)
+    match = re.search(r"\\ProvidesClass\s*\{xdu(?:pg|ug)thesis\}\s*\[([^\]]+)\]", clean)
     return match[1] if match else None
 
 
-def inspect(updates=False):
+def inspect(updates=False, undergraduate=False):
     engine = query("xelatex", "--version")
     print("XeLaTeX:", engine.splitlines()[0] if engine else "not detected")
     manager = query("tlmgr", "--version")
@@ -39,7 +39,7 @@ def inspect(updates=False):
     if not year:
         year = re.search(r"TeX Live[^\n]*?\b(20\d\d)\b", manager, re.I)
     print("TeX Live:", year[1] if year else "unknown")
-    location = query("kpsewhich", "xdupgthesis.cls")
+    location = query("kpsewhich", "xduugthesis.cls" if undergraduate else "xdupgthesis.cls")
     version = None
     if location:
         try:
@@ -66,4 +66,6 @@ def inspect(updates=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--updates", action="store_true", help="Query configured TeX Live repository")
-    raise SystemExit(0 if inspect(parser.parse_args().updates) else 1)
+    parser.add_argument("--undergraduate", action="store_true", help="Check xduugthesis.cls")
+    args = parser.parse_args()
+    raise SystemExit(0 if inspect(args.updates, args.undergraduate) else 1)

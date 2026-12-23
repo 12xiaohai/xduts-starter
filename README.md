@@ -1,12 +1,12 @@
 # XDUTS Starter
 
-用 Codex 或命令行创建西安电子科技大学研究生 LaTeX 论文工程，支持 **学硕、专硕、学博、专博**。工程基于 [XDUTS](https://ctan.org/pkg/xduts)，包含中英文摘要、章节、图表、公式、参考文献、附录和 VS Code 编译配置。
+用 Codex 或命令行创建西安电子科技大学 LaTeX 论文工程，支持 **本科、学硕、专硕、学博、专博**。工程基于 [XDUTS](https://ctan.org/pkg/xduts)，包含中英文摘要、章节、图表、公式、参考文献、附录和 VS Code 编译配置。
 
-[已有论文，切换学位或生成盲审稿](#existing) · [不用 Codex，直接运行脚本](#自动搭建环境) · [修改论文内容](#从哪里开始改) · [Zotero 和 Git](#workflows) · [常见问题](#常见问题)
+[本科快速开始](#undergraduate) · [已有论文，切换学位或生成盲审稿](#existing) · [不用 Codex，直接运行脚本](#自动搭建环境) · [修改论文内容](#从哪里开始改) · [Zotero 和 Git](#workflows) · [常见问题](#常见问题)
 
 ## 第一次使用，给 Codex 发两条消息
 
-准备好能操作本机文件、运行命令的 Codex。以下以 **Windows 学硕** 为例。安装软件可能需要联网和管理员授权，首次安装完整 TeX Live 请预留磁盘空间和下载时间。已有论文请直接看[已有工程](#existing)。
+准备好能操作本机文件、运行命令的 Codex。第一步所有人通用，第二步按论文类型选择一段提示词。安装软件可能需要联网和管理员授权，首次安装完整 TeX Live 请预留磁盘空间和下载时间。已有论文请直接看[已有工程](#existing)。
 
 ### 第一步　安装 Skill
 
@@ -25,6 +25,20 @@ https://github.com/12xiaohai/xduts-starter.git
 
 ### 第二步　创建工程并生成第一份 PDF
 
+<a id="undergraduate"></a>
+#### 本科毕业设计（论文）
+
+~~~text
+使用 $xduts-starter，在桌面新建 xdu-thesis，创建西安电子科技大学
+本科毕业设计（论文）工程，使用 undergraduate 和 xduugthesis 文档类。
+按需安装编译环境、VS Code 和 LaTeX Workshop，保留个人信息占位符。
+编译并检查 build/main.pdf，用 VS Code 打开工程。不要覆盖已有目录。
+~~~
+
+本科示例按校内指导设置。把 `config/shared.example.tex` 复制为 `config/shared.tex`，填写题目、专业。把 `config/local.example.tex` 复制为 `config/local.tex`，填写学院、班级号、学号、姓名和指导教师。已有副本请直接编辑。校外指导请按学院要求核对校内外导师字段。此入口用于毕业论文，开题报告另用 `xduugtp`。
+
+#### 学硕、专硕、学博和专博
+
 **学硕直接复制下面这段。** 其他同学将“学术型硕士（学硕）”换成“专业型硕士（专硕）”“学术型博士（学博）”或“专业型博士（专博）”。省略学位时，脚本默认创建专硕工程。
 
 ~~~text
@@ -39,7 +53,7 @@ https://github.com/12xiaohai/xduts-starter.git
 ### 怎么确认创建成功
 
 1. 在 VS Code 左侧找到 `main.tex` 和 `chapters/`。如果只看到 `SKILL.md` 和 `scripts/`，请打开桌面的 `xdu-thesis` 目录。
-2. 打开 `config/degree.tex`。学硕应指向 `config/degrees/academic-master`，对应[硕士、学术](assets/template/config/degrees/academic-master.tex)。
+2. 本科请打开 `main.tex`，核对首个文档类命令为 `\documentclass{xduugthesis}`。研究生打开 `config/degree.tex`。学硕应指向 `config/degrees/academic-master`，对应[硕士、学术](assets/template/config/degrees/academic-master.tex)。
 3. 打开 `build/main.pdf`，核对封面、题名页和目录。示例中的“待填写”需要自行补充。修改 `chapters/introduction.tex` 中的一句话并保存，确认 PDF 更新。
 
 **想同时使用 Zotero 和 Git？** 可以在第二条消息末尾追加下面一段，或在工程创建成功后单独发送。基础编译不需要这些工具。扩展功能需 Python 3.9+，Git 保存版本需要可用的提交身份，首次安装插件可能需要确认。
@@ -73,7 +87,9 @@ https://github.com/12xiaohai/xduts-starter.git
 
 正式稿在 `build/main.pdf`，盲审草稿在 `build/blind/blind.pdf`。**送审前仍需人工检查正文、图片、成果和 PDF 属性。**
 
-## 学校推荐依据
+## 模板来源与学校推荐依据
+
+本科使用 [XDUTS 手册第 3.3 节](https://mirror.math.princeton.edu/pub/CTAN/macros/xetex/latex/xduts/xduts.pdf#page=4) 的 xduugthesis。请对照当年《本科生毕业设计（论文）工作手册》和所在学院要求检查成稿。下方研究生院说明仅适用于研究生。
 
 [西电研究生院下载页](https://gr.xidian.edu.cn/info/1047/5087.htm) 的附件《西安电子科技大学研究生学位论文 LaTeX 模板（2024.04 修订，TeX Live / MiKTeX / MacTeX 专用，推荐）》是 TXT 说明。它推荐使用 XDUTS 的研究生文档类 xdupgthesis。本仓库使用该类，工程结构、自动化脚本和盲审处理由社区项目提供。学校对底层模板的推荐不代表对本工具或成稿的认证。提交前请核对[专硕资料](https://gr.xidian.edu.cn/info/1047/5086.htm)、对应学位和本学院当年通知。选项见 [XDUTS 手册](https://mirrors.cloud.tencent.com/CTAN/macros/xetex/latex/xduts/xduts.pdf) 第 6 节。
 
@@ -84,12 +100,25 @@ https://github.com/12xiaohai/xduts-starter.git
 
 | 类型 | 参数 | 需核对的信息 |
 |---|---|---|
+| 本科 | undergraduate | 专业、班级号、学号、指导教师 |
 | 专硕 | professional-master | 学位类别、领域、校内外导师 |
 | 学硕 | academic-master | 一级学科及英文名、二级学科 |
 | 学博 | academic-doctor | 一级学科及英文名、二级学科 |
 | 专博 | professional-doctor | 学位类别、领域、校内外导师 |
 
-新建工程时给下方 Windows 命令追加 `-Degree academic-master`，Unix 追加 `--degree academic-master`。只改变学位类型，不猜测专业、学位名称和保密级别。新版已有工程可用以下命令，均从技能根目录执行，按需替换工程路径。Python 辅助命令需 3.9+。
+**本科新建命令** 从包含 SKILL.md 的仓库根目录执行，按系统二选一。
+
+~~~powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup.ps1 -Install -Project ..\my-thesis -Degree undergraduate -Open
+~~~
+
+~~~sh
+sh scripts/setup.sh --install --project ../my-thesis --degree undergraduate --open
+~~~
+
+仅复制本科工程可用 `python scripts/thesis.py create ../my-thesis --degree undergraduate`，需 Python 3.9+。脚本先复制通用文件，再应用[本科专用文件](assets/undergraduate)。本科和研究生的入口与封面字段不同，跨类型迁移请新建工程后复制正文和文献，不要只改 degree.tex。
+
+**研究生新建与切换** 新建工程时给下方 Windows 命令追加 `-Degree academic-master`，Unix 追加 `--degree academic-master`。只改变学位类型，不猜测专业、学位名称和保密级别。以下第一条仅用于已有研究生工程，后两条编译命令也适用于本科。均从技能根目录执行，按需替换工程路径。Python 辅助命令需 3.9+。
 
 ~~~sh
 python scripts/thesis.py degree ../my-thesis --degree academic-master
@@ -111,7 +140,7 @@ python scripts/versions.py
 python scripts/versions.py --updates
 ~~~
 
-第一条读取当前终端的 XeLaTeX、TeX Live 年份、实际可找到的 xdupgthesis.cls 版本和路径，以及 tlmgr 本地记录。第二条额外联网查询已配置仓库的更新清单，关注 xduts 与 texlive.infra。两条都不安装或更新。缺少工具、无法解析版本或查询失败会报告未知并返回非零。仓库内无更新不能证明发行版是最新年度。跨年度升级、卸载及全量更新应另行确认。MiKTeX 请使用其管理工具。
+本科检查请在命令末尾加 `--undergraduate`，改查 `xduugthesis.cls`。默认第一条读取当前终端的 XeLaTeX、TeX Live 年份、实际可找到的 xdupgthesis.cls 版本和路径，以及 tlmgr 本地记录。第二条额外联网查询已配置仓库的更新清单，关注 xduts 与 texlive.infra。两条都不安装或更新。缺少工具、无法解析版本或查询失败会报告未知并返回非零。仓库内无更新不能证明发行版是最新年度。跨年度升级、卸载及全量更新应另行确认。MiKTeX 请使用其管理工具。
 
 ## 自动搭建环境
 
@@ -155,6 +184,8 @@ sh scripts/setup.sh --install --project ../my-thesis --degree academic-master --
 ## 手动搭建
 
 ### 1. 检查环境
+
+本科请将下方 `xdupgthesis.cls` 换为 `xduugthesis.cls`，随后使用上方[本科新建命令](#degree-guide)创建工程，跳过第 2 步。
 
 准备包含 XeLaTeX、latexmk、BibTeX、XDUTS 和 gbt7714 的 TeX 发行版。模板使用 Fandol 中文字体，已在 Windows 与 TeX Live 2026 环境中试编译。
 
@@ -266,7 +297,7 @@ Zotero 和 Better BibTeX。将个人库的“毕业论文”分类自动同步�
 保留手写文献，检查自动导出和编译结果。没有文献时不要编造条目。
 ~~~
 
-Windows 需要 Python 3.9+。下列命令二选一。新建示例默认专硕，学硕请在第一条命令末尾加 `-Degree academic-master`。新建工程时先编译基础示例，再配置文献。已有工程或上次仅文献步骤失败时只运行第二条。
+Windows 需要 Python 3.9+。下列命令二选一。新建示例默认专硕，本科请在第一条命令末尾加 `-Degree undergraduate`，学硕加 `-Degree academic-master`。新建工程时先编译基础示例，再配置文献。已有工程或上次仅文献步骤失败时只运行第二条。
 
 ~~~powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup.ps1 -Install -Project ..\my-thesis -Zotero -Collection "//毕业论文" -Open

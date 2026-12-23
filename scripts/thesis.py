@@ -131,6 +131,8 @@ DEGREES = ("professional-master", "academic-master", "academic-doctor", "profess
 
 
 def select_degree(root, degree):
+    if degree == "undergraduate" or "xduugthesis" in (root / "main.tex").read_text(encoding="utf-8"):
+        raise ValueError("Undergraduate and graduate projects use separate classes. Create a new project.")
     path = project_file(root, "config/degree.tex")
     options = {name: r"\input{config/degrees/" + name + "}" for name in DEGREES}
     if not (root / "config/degrees" / (degree + ".tex")).is_file():
@@ -148,7 +150,7 @@ def main():
     parser.add_argument("--template", type=Path)
     parser.add_argument("--entry", default="main.tex")
     parser.add_argument("-m", default="Save thesis sources")
-    parser.add_argument("--degree", choices=DEGREES)
+    parser.add_argument("--degree", choices=DEGREES + ("undergraduate",))
     parser.add_argument("--mode", choices=("formal", "blind"))
     args = parser.parse_args()
     if args.mode and args.action != "build":
@@ -159,7 +161,9 @@ def main():
         parser.error("Specify --degree")
     if args.action == "create":
         create(args.project, args.template or BUILTIN, args.entry)
-        if args.degree:
+        if args.degree == "undergraduate":
+            shutil.copytree(BUILTIN.parent / "undergraduate", args.project, dirs_exist_ok=True)
+        elif args.degree:
             select_degree(args.project.resolve(), args.degree)
         return
     root = args.project.resolve(strict=True)

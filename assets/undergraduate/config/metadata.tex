@@ -1,0 +1,24 @@
+% 本科校内毕业设计论文。个人信息仅填在 local.tex。
+\xdusetup{
+  style = {cjk-font = fandol, latin-font = tac, math-font = cm, bib-backend = bibtex},
+  info = {
+    title = {本科毕业设计论文题目}, major = {待填写},
+    author = {待填写}, student-id = {待填写}, class-id = {待填写},
+    department = {待填写}, supervisor = {待填写},
+    abstract = {frontmatter/abstract-zh.tex},
+    abstract* = {frontmatter/abstract-en.tex},
+    keywords = {关键词一,关键词二}, keywords* = {keyword one,keyword two},
+    bib-resource = {references/thesis.bib},
+    appendix = {backmatter/appendix.tex},
+    acknowledgements = {backmatter/acknowledgements.tex}
+  }
+}
+\IfFileExists{private/combined.bib}{\xdusetup{info={bib-resource={private/combined.bib}}}}{}
+\IfFileExists{private/bbt.bib}{\xdusetup{info={bib-resource={references/thesis.bib,private/bbt.bib}}}}{}
+\input{config/degree}
+\InputIfFileExists{config/shared.tex}{}{}
+\ifdefined\XDUTSStarterBlind
+  \input{config/blind}
+\else
+  \InputIfFileExists{config/local.tex}{}{}
+\fi

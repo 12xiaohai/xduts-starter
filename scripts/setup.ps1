@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param([switch]$Install,[string]$Project,[switch]$Open,[switch]$NoEditor,[switch]$Zotero,[string]$Collection='//XDUTS',
-      [ValidateSet('professional-master','academic-master','academic-doctor','professional-doctor')]
+      [ValidateSet('undergraduate','professional-master','academic-master','academic-doctor','professional-doctor')]
       [string]$Degree='professional-master')
 $ErrorActionPreference='Stop'
 if ($PSBoundParameters.ContainsKey('Degree') -and !$Project) { throw 'Use -Degree with -Project.' }
@@ -35,12 +35,13 @@ function Install-TeX {
         if($LASTEXITCODE){throw 'TeX Live installation failed.'}
     } finally {Pop-Location}
 }
+$thesisClass = if ($Degree -eq 'undergraduate') { 'xduugthesis.cls' } else { 'xdupgthesis.cls' }
 function Missing-TeX {
     foreach($name in 'xelatex','latexmk','bibtex','kpsewhich'){
         if(!(Has-App $name)){ $name }
     }
     if(Has-App 'kpsewhich'){
-        foreach($file in 'xdupgthesis.cls','xdufont.sty','gbt7714.sty','gbt7714-numerical.bst','FandolSong-Regular.otf','texgyretermes-regular.otf'){
+        foreach($file in $thesisClass,'xdufont.sty','gbt7714.sty','gbt7714-numerical.bst','FandolSong-Regular.otf','texgyretermes-regular.otf'){
             if(!(& kpsewhich $file)){ $file }
         }
     }
@@ -85,7 +86,13 @@ if($Project){
     Get-ChildItem -Force -LiteralPath $source | Copy-Item -Recurse -Destination $Project
     Push-Location -LiteralPath $Project
     try {
-        Set-Content -LiteralPath 'config/degree.tex' -Encoding ascii -Value ("\input{config/degrees/" + $Degree.ToLowerInvariant() + "}")
+        if($Degree -eq 'undergraduate'){
+            $ug=Join-Path $PSScriptRoot '../assets/undergraduate'
+            Copy-Item -LiteralPath (Join-Path $ug 'main.tex') -Destination . -Force
+            Get-ChildItem -LiteralPath (Join-Path $ug 'config') -File | Copy-Item -Destination ./config -Force
+        } else {
+            Set-Content -LiteralPath 'config/degree.tex' -Encoding ascii -Value ("\input{config/degrees/" + $Degree.ToLowerInvariant() + "}")
+        }
         & latexmk -xelatex -synctex=1 -interaction=nonstopmode -halt-on-error -file-line-error -outdir=build main.tex
         if($LASTEXITCODE -or !(Test-Path build/main.pdf) -or (Get-Item build/main.pdf).Length -lt 5){throw 'Build failed. Check build/main.log.'}
         if(Select-String -Path build/main.log -Pattern 'undefined (references|citations)|multiply defined|Missing character:'){throw 'Check references and fonts in build/main.log.'}

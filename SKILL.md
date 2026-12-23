@@ -1,9 +1,9 @@
 ---
 name: xduts-starter
-description: 为西安电子科技大学 XDUTS 研究生论文创建通用 LaTeX 框架，维护章节、公式、图表、文献、前后置材料和 VS Code 编译配置。支持从零检测和安装 TeX Live、XDUTS、VS Code 与 LaTeX Workshop，自动生成工程、编译验证及打开编辑器。支持 TeX Live 和 XDUTS 版本检测、学硕专硕学博专博选择、正式稿与盲审草稿编译。支持 Windows 按需安装 Zotero 与 Better BibTeX、配置分类自动导出、合并手动导出的 BibTeX、保存论文 Git 本地版本，以及从用户提供的其他高校 LaTeX 模板新建工程。适用于新建工程、续写、审查或编译论文。
+description: 为西安电子科技大学 XDUTS 本科和研究生论文创建通用 LaTeX 框架，维护章节、公式、图表、文献、前后置材料和 VS Code 编译配置。支持从零检测和安装 TeX Live、XDUTS、VS Code 与 LaTeX Workshop，自动生成工程、编译验证及打开编辑器。支持 TeX Live 和 XDUTS 版本检测、本科、学硕、专硕、学博、专博选择、正式稿与盲审草稿编译。支持 Windows 按需安装 Zotero 与 Better BibTeX、配置分类自动导出、合并手动导出的 BibTeX、保存论文 Git 本地版本，以及从用户提供的其他高校 LaTeX 模板新建工程。适用于新建工程、续写、审查或编译论文。
 ---
 
-# XDUTS 研究生论文工作流
+# XDUTS 本科和研究生论文工作流
 
 按用户指定的范围工作。咨询时说明操作或问题，审阅时报告证据，需要搭建或写稿时才改文件。用用户的提交要求及适用院系的现行文件核对格式。
 
@@ -18,6 +18,7 @@ description: 为西安电子科技大学 XDUTS 研究生论文创建通用 LaTeX
 ## 西电版本、学位与审稿
 
 - 依据和命令见 [README](README.md)。搭建前后在 Python 3.9+ 可用时运行 python "<技能目录>/scripts/versions.py"。需要查询更新时追加 --updates。区分本地版本、仓库更新和发行版年份，报告未知项。不要自行卸载或全量更新。
+- 本科毕业设计（论文）使用 undergraduate，Windows 传 -Degree undergraduate，Unix 传 --degree undergraduate，仅复制用 scripts/thesis.py create "<新目录>" --degree undergraduate。检查 xduugthesis.cls，版本检测追加 --undergraduate。确认专业、班级号、学号及导师，示例按校内指导配置。开题报告 xduugtp 不在此流程内。本科与研究生之间新建独立工程后迁移内容，禁止仅修改 degree.tex。
 - 专硕 professional-master、学硕 academic-master、学博 academic-doctor、专博 professional-doctor。仅说博士时确认类型，已有工程保留原类型。新建时附加 -Degree 或 --degree 和对应值。切换新版已有工程用 scripts/thesis.py degree "<工程目录>" --degree 类型。检查实际学位、领域或学科、导师和保密级别。
 - 共用题目和学科写入 config/shared.tex，按 shared.example.tex 创建。身份资料仅放 config/local.tex。生成盲审草稿用 scripts/thesis.py build "<工程目录>" --mode blind，核对 build/blind/blind.pdf。正式稿用 --mode formal，核对 build/main.pdf。旧工程缺少盲审入口时不要拿正式稿充当盲审稿。逐项检查 PDF 属性、封面、声明签名、正文、图表、成果和附录中的身份线索，披露未检查项，不保证匿名合规。
 
@@ -35,7 +36,7 @@ description: 为西安电子科技大学 XDUTS 研究生论文创建通用 LaTeX
 ## 建立工程
 
 1. 判定用户需要新模板还是在原稿上工作。先找主文档和项目说明，检查版本控制状态。对已有文稿沿用现有类、路径和命名，保留未提交改动。
-2. 新建时将本技能的 assets/template 整个复制到用户选择的空目录，包括隐藏配置。不要在技能安装目录写论文。检查 kpsewhich xdupgthesis.cls、xelatex、latexmk、bibtex 可用。先编译原样例，再逐步接入内容。
+2. 研究生手动新建时将本技能的 assets/template 整个复制到用户选择的空目录，包括隐藏配置。不要在技能安装目录写论文。检查 kpsewhich xdupgthesis.cls、xelatex、latexmk、bibtex 可用。先编译原样例，再逐步接入内容。
 3. 在 config/metadata.tex 设置通用格式。将 config/local.example.tex 复制为 config/local.tex，真实个人资料只放本地覆盖文件。不要猜测学籍、作者译名或保密级别。模板中的专业硕士、公开和字体均为示例。
 4. 四章骨架可自由扩展。新章使用独立 tex，在 main.tex 中按顺序引入。按模板版本核对摘要、关键词、图表索引、符号、缩略语、参考文献、附录、致谢和简介，避免重复生成。
 

@@ -17,12 +17,15 @@ has() { command -v "$1" >/dev/null 2>&1; }
 admin() { if [ "$(id -u)" = 0 ]; then "$@"; else sudo "$@"; fi; }
 case "$degree" in
   '') degree=professional-master ;;
-  professional-master|academic-master|academic-doctor|professional-doctor) [ -n "$project" ] || die '--degree needs --project.' ;;
+  undergraduate|professional-master|academic-master|academic-doctor|professional-doctor) [ -n "$project" ] || die '--degree needs --project.' ;;
   *) die 'Unknown degree profile.' ;;
 esac
+thesis_class=xdupgthesis.cls
+if [ "$degree" = undergraduate ]; then thesis_class=xduugthesis.cls; fi
 if [ "$open" = 1 ]; then
   [ "$editor" = 1 ] && [ -n "$project" ] || die '--open requires --project and an editor.'
 fi
+case "$project" in [A-Za-z]:/*) if has cygpath; then project=$(cygpath -u "$project"); fi ;; esac
 case "$project" in ''|/*) ;; *) project="$PWD/$project" ;; esac
 [ ! -e "$project" ] && [ ! -L "$project" ] || die 'Choose a new project directory.'
 base=$(CDPATH='' cd -P "$(dirname "$0")/.." && pwd)
@@ -36,7 +39,7 @@ export PATH
 missing_tex() {
   for app in latexmk xelatex bibtex kpsewhich; do has "$app" || echo "$app"; done
   if has kpsewhich; then
-    for file in xdupgthesis.cls xdufont.sty gbt7714.sty gbt7714-numerical.bst FandolSong-Regular.otf texgyretermes-regular.otf; do
+    for file in "$thesis_class" xdufont.sty gbt7714.sty gbt7714-numerical.bst FandolSong-Regular.otf texgyretermes-regular.otf; do
       kpsewhich "$file" >/dev/null || echo "$file"
     done
   fi
@@ -94,7 +97,11 @@ if [ -n "$project" ]; then
   mkdir "$project"
   cp -R "$base/assets/template/." "$project/"
   cd "$project"
-  printf '\\input{config/degrees/%s}\n' "$degree" >config/degree.tex
+  if [ "$degree" = undergraduate ]; then
+    cp -R "$base/assets/undergraduate/." .
+  else
+    printf '\\input{config/degrees/%s}\n' "$degree" >config/degree.tex
+  fi
   latexmk -xelatex -synctex=1 -interaction=nonstopmode -halt-on-error -file-line-error -outdir=build main.tex
   [ -s build/main.pdf ] && [ -s build/main.log ] || die 'PDF or log not generated.'
   if grep -Ei 'undefined (references|citations)|multiply defined|Missing character:' build/main.log; then die 'Review build/main.log.'; fi

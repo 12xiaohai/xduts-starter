@@ -103,3 +103,20 @@ class Workflow(unittest.TestCase):
             with self.assertRaises(ValueError):
                 app.main()
             compiler.assert_called_once()
+
+    def test_undergraduate(self):
+        root = self.base / "本科"
+        subprocess.run([sys.executable, CLI, "create", root, "--degree", "undergraduate"], check=True)
+        self.assertIn(r"\documentclass{xduugthesis}", (root / "main.tex").read_text())
+        meta = (root / "config/metadata.tex").read_text(encoding="utf8")
+        self.assertIn("class-id", meta)
+        self.assertIn("private/bbt.bib", meta)
+        for key in ("graduate-type", "degree-type", "bio =", "sub-major", "supv-ent-title"):
+            self.assertNotIn(key, meta)
+        self.assertTrue((root / ".vscode/settings.json").exists())
+        for target, degree in ((root, "academic-master"), (self.root, "undergraduate")):
+            selector = target / "config/degree.tex"
+            before = selector.read_bytes()
+            p = subprocess.run([sys.executable, CLI, "degree", target, "--degree", degree], capture_output=True)
+            self.assertNotEqual(p.returncode, 0)
+            self.assertEqual(before, selector.read_bytes())
