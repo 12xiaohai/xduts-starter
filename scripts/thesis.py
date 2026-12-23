@@ -2,10 +2,13 @@
 import argparse
 import os
 from pathlib import Path
-import re
+import sys
 import shutil
 import subprocess
 import tempfile
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bibcheck
 
 BUILTIN = Path(__file__).resolve().parents[1] / "assets/template"
 
@@ -53,12 +56,12 @@ def sync(root):
     parts = [marker]
     for path in (manual, export):
         data = path.read_text(encoding="utf-8-sig").strip()
-        keys = re.findall(r"(?im)^\s*@(?!comment\b|string\b|preamble\b)[a-z]+\s*[{(]\s*([^\s,{}()]+)\s*,", data)
+        keys = bibcheck.parse(data, path)
         if path == export and not keys and (not automatic or data):
             raise ValueError(f"No BibTeX entries in {export}")
         for key in keys:
             if key.casefold() in seen:
-                raise ValueError(f"Duplicate citation key: {key}")
+                raise ValueError(f"Duplicate citation key: {key}（引用键重复）")
             seen.add(key.casefold())
         parts.append(data)
     if automatic:
@@ -180,6 +183,8 @@ def main():
     if args.action == "sync" or any((root / "private" / name).exists()
                                     for name in ("bbt.bib", "bbt.json", "zotero.bib", "combined.bib")):
         sync(root)
+    else:
+        bibcheck.check([project_file(root, "references/thesis.bib")])
     if args.action == "build":
         blind = args.mode == "blind"
         entry, out = ("blind", "build/blind") if blind else ("main", "build")
@@ -188,9 +193,20 @@ def main():
                 raise ValueError("Blind mode requires the updated XDUTS Starter template.")
             (root / out).mkdir(parents=True, exist_ok=True)
             print("Review draft: check title, PDF properties, figures, text and appendices manually.")
-        subprocess.run(["latexmk", "-xelatex", "-synctex=1", "-interaction=nonstopmode",
-                        "-halt-on-error", "-file-line-error", f"-outdir={out}", f"{entry}.tex"],
-                       cwd=root, check=True)
+        try:
+            subprocess.run(["latexmk", "-xelatex", "-synctex=1", "-interaction=nonstopmode",
+                            "-halt-on-error", "-file-line-error", f"-outdir={out}", f"{entry}.tex"],
+                           cwd=root, check=True)
+        except FileNotFoundError as exc:
+            raise ValueError("找不到 latexmk，请运行 scripts/doctor.py 体检。") from exc
+        except subprocess.CalledProcessError as exc:
+            from doctor import diagnose
+            for suffix in (".log", ".blg"):
+                log = root / out / (entry + suffix)
+                if log.is_file():
+                    for item in diagnose(log)[:5]:
+                        print(item, file=sys.stderr)
+            raise ValueError(f"编译失败，请检查 {out}/{entry}.log 中的首个错误。") from exc
         pdf = root / out / (entry + ".pdf")
         if not pdf.is_file():
             raise ValueError(f"Missing {pdf}")

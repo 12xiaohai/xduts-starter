@@ -11,7 +11,7 @@ jobs:
       matrix:
         degree: [undergraduate, academic-master, professional-master, academic-doctor, professional-doctor]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Create clean sample with synthetic identity
@@ -21,6 +21,11 @@ jobs:
       - name: Compile both entries with TeX Live
         run: |
           docker run --rm --network none -v "$PWD/sample:/work" -w /work texlive/texlive:latest bash -ec '
+            mkdir -p /etc/fonts/conf.d
+            fontdir="$(kpsewhich -var-value=TEXMFDIST)/fonts/opentype"
+            printf "<fontconfig><dir>%s</dir></fontconfig>\n" "$fontdir" > /etc/fonts/conf.d/09-texlive.conf
+            if command -v fc-cache >/dev/null; then fc-cache; fi
+            if command -v fc-match >/dev/null; then fc-match FandolSong-Regular; fi
             for entry in main blind; do
               out=build
               if [ "$entry" = blind ]; then out=build/blind; fi
@@ -31,12 +36,24 @@ jobs:
               test -s "$out/$entry.log"
               if grep -Ei "undefined (references|citations)|multiply defined|Missing character:" "$out/$entry.log"; then exit 1; fi
             done'
+      - name: Report the first TeX failure
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          for log in Path("sample/build").rglob("*.log"):
+              lines = log.read_text(errors="replace").splitlines()
+              line = next((i for i, s in enumerate(lines) if re.search(r"^!|:\d+: |Error:|Missing character:|undefined (citations|references)", s)), max(0,len(lines)-15))
+              msg = " ".join(lines[line:line+10])[:700].replace("%","%25")
+              print(f"::error::{log} {msg}")
+          PY
       - name: Validate generated PDFs
         run: |
           for file in sample/build/main.pdf sample/build/blind/blind.pdf; do
             test "$(head -c 5 "$file")" = "%PDF-"
           done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: sample-${{ matrix.degree }}

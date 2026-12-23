@@ -1,11 +1,17 @@
 ---
 name: xduts-starter
-description: 为西安电子科技大学 XDUTS 本科和研究生论文创建通用 LaTeX 框架，维护章节、公式、图表、文献、前后置材料和 VS Code 编译配置。支持从零检测和安装 TeX Live、XDUTS、VS Code 与 LaTeX Workshop，自动生成工程、编译验证及打开编辑器。支持 TeX Live 和 XDUTS 版本检测、本科、学硕、专硕、学博、专博选择、正式稿与盲审草稿编译。支持基础版与完整科研版、Zotero Connector 浏览器扩展安装引导、Windows 按需安装 Zotero 与 Better BibTeX、配置分类自动导出、合并手动导出的 BibTeX、保存论文 Git 本地版本，以及从用户提供的其他高校 LaTeX 模板新建工程。适用于新建工程、续写、审查或编译论文。
+description: 为西安电子科技大学 XDUTS 本科和研究生论文创建通用 LaTeX 框架，维护章节、公式、图表、文献、前后置材料和 VS Code 编译配置。支持从零检测和安装 TeX Live、XDUTS、VS Code 与 LaTeX Workshop，自动生成工程、编译验证及打开编辑器。支持 TeX Live 和 XDUTS 版本检测、本科、学硕、专硕、学博、专博选择、正式稿与盲审草稿编译。支持中文环境体检、日志诊断、文献校验、盲审 PDF 隐私检查、基础版与完整科研版、Zotero Connector 浏览器扩展安装引导、Windows 按需安装 Zotero 与 Better BibTeX、配置分类自动导出、合并手动导出的 BibTeX、保存论文 Git 本地版本，以及从用户提供的其他高校 LaTeX 模板新建工程。适用于新建工程、续写、审查或编译论文。
 ---
 
 # XDUTS 本科和研究生论文工作流
 
 按用户指定的范围工作。咨询时说明操作或问题，审阅时报告证据，需要搭建或写稿时才改文件。用用户的提交要求及适用院系的现行文件核对格式。
+
+## 体检与匿名检查
+
+- 命令见 [README 检查说明](README.md#checks)。用 python "<技能目录>/scripts/doctor.py" "<工程目录>" 做只读体检，完整科研版加 --full。无工程时省略路径，本科加 --undergraduate。仅需要联网诊断时才加 --network。按日志行号给出修复建议。
+- 只读审查不注册导出。要求实际同步时核对分类，用 zotero.py --expect-key 核验新条目。导出未更新或空库不算同步成功。结构检查不验证文献真实性。
+- 盲审稿使用 scripts/privacy.py "<工程目录>"，指定 PDF 时加 --pdf 路径。不上传论文或复述身份值。缺依赖、缺少关键词及无文本页标为未完成，图像、签名和附件另行复核。按对应提交确认云端编译结果。
 
 ## 安装模式
 

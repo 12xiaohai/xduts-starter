@@ -2,7 +2,7 @@
 
 用 Codex 或命令行创建西安电子科技大学 LaTeX 论文工程，支持 **本科、学硕、专硕、学博、专博**。工程基于 [XDUTS](https://ctan.org/pkg/xduts)，包含中英文摘要、章节、图表、公式、参考文献、附录和 VS Code 编译配置。
 
-[选择安装模式](#modes) · [安装 Zotero Connector](#connector) · [本科快速开始](#undergraduate) · [已有论文，切换学位或生成盲审稿](#existing) · [不用 Codex，直接运行脚本](#自动搭建环境) · [修改论文内容](#从哪里开始改) · [Zotero 和 Git](#workflows) · [常见问题](#常见问题)
+[体检与盲审检查](#checks) · [选择安装模式](#modes) · [安装 Zotero Connector](#connector) · [本科快速开始](#undergraduate) · [已有论文，切换学位或生成盲审稿](#existing) · [不用 Codex，直接运行脚本](#自动搭建环境) · [修改论文内容](#从哪里开始改) · [Zotero 和 Git](#workflows) · [常见问题](#常见问题)
 
 <a id="modes"></a>
 ## 先选安装模式
@@ -146,6 +146,61 @@ python scripts/thesis.py build ../my-thesis --mode blind
 - **盲审草稿** 从 blind.tex 编译到 build/blind/blind.pdf。读取共用题目和学科，跳过 local.tex，替换作者、学号和导师字段，清空职称、致谢及简介正文，设置 PDF 作者为空。两个入口共用相同的章节和文献库。直接编译主文件始终得到正式稿。无 Python 时可在工程中运行 `latexmk -xelatex -outdir=build/blind blind.tex`。
 - **送审前** 核对实际 PDF 的封面、声明和签名、页眉、正文、自引、成果、截图、附录、文件名及文档属性。正文中的个人信息不会被自动识别。若需保留匿名成果，按学院要求另编匿名简介并在 config/blind.tex 指定。只提交检查后的 PDF。
 - **旧工程** 建议在新目录按相应学位创建新版，再迁移章节、题目、图表、文献与个人资料。不要覆盖旧稿。将旧 local.tex 中的题目移到 shared.tex，避免两版标题不同。检查自定义 metadata.tex 中是否写入了签名、个人信息或覆盖学位的设置。
+
+<a id="checks"></a>
+## 体检、文献校验与盲审检查
+
+直接给 Codex 发送下面这段话，把目录换成自己的工程即可。
+
+~~~text
+使用 $xduts-starter 对桌面 xdu-thesis 工程做只读体检。
+检查编译环境、文献库和已有日志，列出错误位置及中文修复建议。
+检查盲审 PDF，只报告敏感字段类型和页码。不要安装软件或修改原文。
+列出未验证的项目，不要把旧文献副本视为已同步。
+~~~
+
+以下命令需 Python 3.9+，在含 SKILL.md 的仓库根目录执行。将 ../my-thesis 换成实际论文目录。基础编译不依赖这些检查工具。
+
+### 1. 环境体检与中文诊断
+
+~~~sh
+python scripts/doctor.py
+python scripts/doctor.py "../my-thesis" --full
+~~~
+
+第一条检查当前磁盘余量、TeX 命令、文档类、字体、VS Code 和 LaTeX Workshop。无工程时默认检查研究生类，本科可加 --undergraduate。指定工程后自动识别类型，同时检查文献库、正式稿和盲审稿已有的 .log、.blg 日志。诊断会标明日志行号和原始线索，提示如何处理缺包、缺字、命令拼写、引用异常、重复标签和内容越界。
+
+第二条的 --full 额外检查 Git、Zotero 本地接口及 Better BibTeX 导出。基础版去掉 --full。不用编辑器时加 --no-editor。仅显式追加 --network 时探测 CTAN、GitHub 与 Zotero 网站。体检不会安装软件或改写论文。
+
+返回 0 表示已检查项未发现阻断问题，非零请查看提示。无日志不能证明编译成功，旧日志也可能过期。修复后请重新编译。分享诊断前删除私人路径和正文。
+
+### 2. 文献结构和同步状态
+
+体检只读。使用 thesis.py sync 或 build 时也会检查常见 BibTeX 结构。括号或引号未闭合、字段分隔错误、重复键会阻止合并。题名、年份、作者或编者缺失会提示核对。复杂宏等特殊语法仍以 BibTeX 实际编译为准。此检查不验证 DOI 或文献真实性。
+
+要验证实际同步，在 Zotero 目标分类加入一篇新文献，保持 Zotero 运行。将下面的分类名和引用键换成真实值。此命令会注册或重新调度导出，可能新建缺失的分类。
+
+~~~sh
+python scripts/zotero.py "../my-thesis" --collection "//毕业论文" --expect-key yourActualKey
+~~~
+
+需要观察到 private/bbt.bib 新建或更新，并在该文件中找到指定键。只在手写库中找到不算通过。内容未变时插件可能不重写文件，20 秒未观察到更新将提示待确认。请核对 Automatic exports 设置。未传 --expect-key 时只检查导出文件更新及结构，空库不能证明真实文献已同步。
+
+### 3. 本地检查盲审 PDF
+
+~~~sh
+python -m pip install "pypdf>=5"
+python scripts/thesis.py build "../my-thesis" --mode blind
+python scripts/privacy.py "../my-thesis"
+~~~
+
+缺少 pypdf 时才需第一条。已有 PDF 可跳过编译，用 --pdf "实际文件路径" 指定稿件。默认检查 build/blind/blind.pdf。脚本从 config/local.tex 的常见字段提取姓名、导师、学号及班级号。可在工程 private/privacy.txt 中每行补充一个敏感词，如英文名或邮箱。规范化后少于两个字符的词会跳过。不要上传隐私词表。
+
+脚本检查各页可提取文字、文档属性及 XMP。结果只列字段类型和 PDF 物理页码，不打印命中内容。退出码 0 表示检查范围内未命中，1 表示疑似风险，2 表示缺关键词、无文本页或检查未完成。发现风险时也要检查报告中的无文本页。扫描件、签名、截图、附件、文件名及提取不完整的文字仍需人工复核。工具不保证通过学校匿名审查。
+
+### 4. 五种学位的真实编译测试
+
+[查看 GitHub Actions](https://github.com/12xiaohai/xduts-starter/actions/workflows/compile.yml)。每次推送、拉取请求或手动触发后，TeX Live 分别编译本科、学硕、专硕、学博和专博的正式稿与盲审稿。测试检查 PDF 文件头、文献输出和编译日志。只使用仓库示例与虚构信息。打开对应运行的 Artifacts 下载样例和日志，保留 7 天。请按具体提交查看运行结果。云端 Linux 编译不能替代 Windows 安装验收、Zotero 实机同步或学院格式审核。
 
 ## 版本检查
 
@@ -358,7 +413,7 @@ python scripts/zotero.py ../my-thesis --install --collection "//毕业论文"
 - 在已运行并启用插件的 Windows、macOS 或 Linux 上，使用 `python scripts/zotero.py ../my-thesis --collection "//毕业论文"`。单独运行 `python scripts/zotero.py` 仅检测接口版本。
 - 脚本调用 [Better BibTeX 本地接口](https://retorque.re/zotero-better-bibtex/exporting/json-rpc/) 注册个人库分类，缺少时会新建。默认 //XDUTS，支持 //毕业论文/综述。只同步所选分类，不递归。手写文献保留在 references/thesis.bib，分类导出到 private/bbt.bib，注册信息保存在 private/bbt.json。不要手改导出文件。同步是 Zotero 到本地工程的单向导出，不开通云同步。
 - **验证** 在分类中添加一条真实文献，等导出完成，查看 private/bbt.bib 中的引用键。在正文用 `\cite{实际引用键}` 引用，保存编译，或运行 `python scripts/thesis.py build ../my-thesis` 检查重复键后编译。XDUTS 直接读取两个库，无需合并。仅正文中引用的条目通常才出现在 PDF。导出不会主动触发 PDF 编译。
-- **延迟或空分类** 首次等待 20 秒未见文件会报告待导出。请在 Zotero 的 Better BibTeX 设置中检查 [Automatic exports](https://retorque.re/zotero-better-bibtex/exporting/auto/)，选择 On change 或手动运行一次。已有文件只证明本地有副本，不能确认最新一次导出完成。Zotero 关闭时可使用最后的副本。
+- **延迟或空分类** 等待 20 秒未观察到新导出会报告待导出。请在 Zotero 的 Better BibTeX 设置中检查 [Automatic exports](https://retorque.re/zotero-better-bibtex/exporting/auto/)，选择 On change 或手动运行一次。已有文件只证明本地有副本，不能确认最新一次导出完成。Zotero 关闭时可使用最后的副本。
 - **迁移和停用** 老工程在 config/metadata.tex 加载 local.tex 之前插入下行，确认 local.tex 没有另设 bib-resource。已有 combined.bib 或未登记的 bbt.bib 时先备份并核对文献是否已转入目标分类，再把旧文件移出该路径。移动工程、更换分类或停用时，先在 Automatic exports 移除原任务，再将 bbt.bib 和 bbt.json 移到备份目录。重新注册时用新路径。
 
 ~~~tex
@@ -377,7 +432,7 @@ python scripts/thesis.py build ../my-thesis
 
 3. 在正文使用导出的引用键，例如 `\cite{yourKey}`。在 build/main.blg 和 PDF 中检查结果。VS Code 默认保存编译使用上次合并结果，更新任一文献库后请重新运行 sync 或 build。
 
-生成的 private/combined.bib 仅供编译，已忽略整个 private 目录。按常见的每条记录以独立行 @类型{键, 开始的格式检查重复键，不做完整 BibTeX 语法校验或文献真实性核验。重复键或空导出会中止合并，请修复后重试。要停用时把 combined.bib 移出该路径，重新编译即可恢复手写库。旧版工程可将下行插入 config/metadata.tex 的 local.tex 加载语句之前。先检查本地配置没有覆盖 bib-resource。
+生成的 private/combined.bib 仅供编译，已忽略整个 private 目录。结构与字段检查范围见[文献校验](#checks)。重复键或空导出会中止合并，请修复后重试。要停用时把 combined.bib 移出该路径，重新编译即可恢复手写库。旧版工程可将下行插入 config/metadata.tex 的 local.tex 加载语句之前。先检查本地配置没有覆盖 bib-resource。
 
 ~~~tex
 \IfFileExists{private/combined.bib}{\xdusetup{info={bib-resource={private/combined.bib}}}}{}
