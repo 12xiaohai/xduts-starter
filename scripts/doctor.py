@@ -57,7 +57,7 @@ def doctor(args):
         for file in ("xduugthesis.cls" if ug else "xdupgthesis.cls", "xdufont.sty", "gbt7714.sty",
                      "gbt7714-numerical.bst", "FandolSong-Regular.otf", "texgyretermes-regular.otf"):
             location = query("kpsewhich", file)
-            report(file, location, "检查 xduts、gbt7714、fandol、tex-gyre 宏包")
+            report(file, location, "Fandol 已归档，请按 README 中文字体兼容性说明补齐" if file.startswith("Fandol") else "检查 xduts、gbt7714、tex-gyre 宏包")
             if location and file.endswith(".cls"):
                 print("XDUTS", class_version(Path(location).read_text(encoding="utf8", errors="replace")) or "版本未知")
     if not args.no_editor:

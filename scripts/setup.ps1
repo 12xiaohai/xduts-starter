@@ -38,6 +38,21 @@ function Install-TeX {
         if($LASTEXITCODE){throw 'TeX Live installation failed.'}
     } finally {Pop-Location}
 }
+function Install-Fandol {
+    $tree=(& kpsewhich -var-value=TEXMFHOME)
+    if(!$tree -or ![IO.Path]::IsPathRooted($tree) -or $tree.Contains(';')){throw 'Check TEXMFHOME before adding Fandol.'}
+    $dest=Join-Path $tree 'fonts/opentype/xduts-fandol'
+    $tmp=Join-Path ([IO.Path]::GetTempPath()) ("xduts-font-"+[guid]::NewGuid())
+    New-Item -ItemType Directory -Path $tmp | Out-Null
+    Write-Host "Adding missing Fandol fonts to $dest"
+    Invoke-WebRequest -UseBasicParsing -Uri 'https://mirrors.ctan.org/obsolete/fonts/fandol.zip' -OutFile "$tmp/fandol.zip"
+    if((Get-FileHash "$tmp/fandol.zip" -Algorithm SHA256).Hash -ne '9dedbe62c740eb9c8234c601ab9537907d81044a7942bbfb1626b089bec83839'){throw 'Fandol checksum mismatch.'}
+    Expand-Archive -LiteralPath "$tmp/fandol.zip" -DestinationPath $tmp
+    [void][IO.Directory]::CreateDirectory($dest)
+    foreach($font in Get-ChildItem -LiteralPath "$tmp/fandol" -Filter '*.otf'){
+        if(!(& kpsewhich $font.Name)){[IO.File]::Copy($font.FullName,(Join-Path $dest $font.Name),$false)}
+    }
+}
 $thesisClass = if ($Degree -eq 'undergraduate') { 'xduugthesis.cls' } else { 'xdupgthesis.cls' }
 function Missing-TeX {
     foreach($name in 'xelatex','latexmk','bibtex','kpsewhich'){
@@ -54,13 +69,16 @@ Push-Location $PSScriptRoot
 try {
     $missing=@(Missing-TeX)
     if($Install -and $missing.Count){
-        if(!(Has-App 'kpsewhich') -and !(Has-App 'xelatex') -and !(Has-App 'tlmgr') -and !(Has-App 'miktex')){
+        if($missing.Count -eq 1 -and $missing[0] -eq 'FandolSong-Regular.otf'){
+            Write-Host "Only Fandol is missing."
+        } elseif(!(Has-App 'kpsewhich') -and !(Has-App 'xelatex') -and !(Has-App 'tlmgr') -and !(Has-App 'miktex')){
             Install-TeX
             Refresh-Tools
         } elseif(Has-App 'tlmgr'){
-            & tlmgr install xetex latexmk bibtex xduts gbt7714 fandol tex-gyre ctex
+            & tlmgr install xetex latexmk bibtex xduts gbt7714 tex-gyre ctex
             if($LASTEXITCODE){throw 'Check TeX Live release and repository compatibility.'}
         } else {throw 'Repair the existing TeX distribution with its own package manager.'}
+        if((Has-App 'kpsewhich') -and !(& kpsewhich FandolSong-Regular.otf)){Install-Fandol}
         $missing=@(Missing-TeX)
     }
     if(!$NoEditor){

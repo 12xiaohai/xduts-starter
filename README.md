@@ -279,6 +279,8 @@ python scripts/research.py ../my-thesis --install --collection "//毕业论文"
 
 ### 平台支持与安装范围
 
+**中文字体兼容性**　[CTAN 已将 Fandol 移入旧版归档](https://ctan.org/pkg/fandol)。部分新发行版可能没有这套字体。仅在选择 -Install 或 --install 且找不到 FandolSong-Regular.otf 时，脚本会从 CTAN 归档下载字体，校验 SHA-256 后将缺失的 OTF 文件复制到当前用户 TEXMFHOME 下的 fonts/opentype/xduts-fandol，不覆盖现有文件。Unix 需要 curl、unzip 和 sha256sum 或 shasum。如校验失败请暂停安装并核对上游变更。仅体检不会下载或写入字体。
+
 - **Windows** 使用 WinGet 安装用户版 VS Code。从 [CTAN](https://mirrors.ctan.org/systems/texlive/tlnet/) 下载 TeX Live 安装包并核对 SHA-512，使用完整方案。已有 TeX Live 缺包时调用 tlmgr。
 - **macOS** 需预装 Homebrew。按需安装 [MacTeX 无 GUI 版](https://formulae.brew.sh/cask/mactex-no-gui) 和 VS Code。
 - **Debian / Ubuntu** 使用 apt 安装 TeX 组件，按架构获取 [VS Code 官方 deb](https://code.visualstudio.com/docs/setup/linux)（amd64 或 arm64）。发行版仓库若没有 XDUTS，请先解决宏包缺失再复查。其他 Linux 发行版可在已有环境下使用检测和编译功能。

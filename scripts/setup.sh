@@ -54,8 +54,10 @@ missing_tex() {
 }
 missing=$(missing_tex)
 if [ "$install" = 1 ] && [ -n "$missing" ]; then
-  if has tlmgr && tlmgr --version | grep -q '/usr/local/texlive/'; then
-    admin tlmgr install xetex latexmk bibtex xduts gbt7714 fandol tex-gyre ctex
+  if [ "$missing" = FandolSong-Regular.otf ]; then
+    echo 'Only Fandol is missing.'
+  elif has tlmgr && tlmgr --version | grep -q '/usr/local/texlive/'; then
+    admin tlmgr install xetex latexmk bibtex xduts gbt7714 tex-gyre ctex
   elif [ "$os" = Darwin ]; then
     if has kpsewhich || has xelatex; then die 'Repair the existing TeX distribution first.'; fi
     has brew || die 'Install Homebrew or MacTeX first.'
@@ -68,6 +70,22 @@ if [ "$install" = 1 ] && [ -n "$missing" ]; then
     admin apt-get install texlive-xetex texlive-lang-chinese texlive-latex-extra texlive-fonts-recommended texlive-bibtex-extra latexmk
   else
     die "Install TeX Live manually on $os. Missing: $missing"
+  fi
+  if has kpsewhich && ! kpsewhich FandolSong-Regular.otf >/dev/null; then
+    tree=$(kpsewhich -var-value=TEXMFHOME)
+    if has cygpath; then tree=$(cygpath -u "$tree"); fi
+    case "$tree" in *:*|*';'*) die 'Check TEXMFHOME.' ;; /*) ;; *) die 'Check TEXMFHOME.' ;; esac
+    dest="$tree/fonts/opentype/xduts-fandol"
+    echo "Adding missing Fandol fonts to $dest"
+    fonts=$(mktemp -d)
+    curl -fsSL https://mirrors.ctan.org/obsolete/fonts/fandol.zip -o "$fonts/fandol.zip"
+    if has sha256sum; then sum=$(sha256sum "$fonts/fandol.zip"); else sum=$(shasum -a 256 "$fonts/fandol.zip"); fi
+    [ "${sum%% *}" = 9dedbe62c740eb9c8234c601ab9537907d81044a7942bbfb1626b089bec83839 ] || die 'Fandol checksum mismatch.'
+    unzip -q "$fonts/fandol.zip" -d "$fonts"
+    mkdir -p "$dest"
+    for font in "$fonts"/fandol/*.otf; do
+      if ! kpsewhich "$(basename "$font")" >/dev/null; then cp -n "$font" "$dest/"; fi
+    done
   fi
   missing=$(missing_tex)
 fi
