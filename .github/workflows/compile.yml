@@ -21,11 +21,15 @@ jobs:
       - name: Compile both entries with TeX Live
         run: |
           docker run --rm --network none -v "$PWD/sample:/work" -w /work texlive/texlive:latest bash -ec '
-            mkdir -p /etc/fonts/conf.d
-            fontdir="$(kpsewhich -var-value=TEXMFDIST)/fonts/opentype"
-            printf "<fontconfig><dir>%s</dir></fontconfig>\n" "$fontdir" > /etc/fonts/conf.d/09-texlive.conf
-            if command -v fc-cache >/dev/null; then fc-cache; fi
-            if command -v fc-match >/dev/null; then fc-match FandolSong-Regular; fi
+            mkdir -p /usr/local/share/fonts/xduts
+            for font in FandolSong-Regular.otf texgyretermes-regular.otf; do
+              path=$(kpsewhich "$font")
+              echo "$path"
+              cp "$(dirname "$path")"/*.otf /usr/local/share/fonts/xduts/
+            done
+            fc-cache -f /usr/local/share/fonts/xduts
+            fc-list | grep -Ei "Fandol|TeX Gyre Termes" || true
+            grep -in "fandol" "$(kpsewhich xdufont.sty)" || true
             for entry in main blind; do
               out=build
               if [ "$entry" = blind ]; then out=build/blind; fi
