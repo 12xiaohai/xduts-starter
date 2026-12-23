@@ -10,3 +10,5 @@
 *.blg
 /main.pdf
 /private/
+**/config/shared.tex
+**/blind.pdf

@@ -8,6 +8,45 @@
 
 本项目是基于 [XDUTS](https://ctan.org/pkg/xduts) 的社区示例。提交前请按所在学院的最新要求核对学位类型、封面、保密级别及页面顺序。
 
+[可选工作流：Zotero、Git 与其他高校模板](#workflows)
+
+## 学校推荐依据
+
+[西电研究生院下载页](https://gr.xidian.edu.cn/info/1047/5087.htm) 的附件《西安电子科技大学研究生学位论文 LaTeX 模板（2024.04 修订，TeX Live / MiKTeX / MacTeX 专用，推荐）》是 TXT 说明。它推荐使用 XDUTS 的研究生文档类 xdupgthesis。本仓库使用该类，工程结构、自动化脚本和盲审处理由社区项目提供。学校对底层模板的推荐不代表对本工具或成稿的认证。提交前请核对[专硕资料](https://gr.xidian.edu.cn/info/1047/5086.htm)、对应学位和本学院当年通知。选项见 [XDUTS 手册](https://mirrors.cloud.tencent.com/CTAN/macros/xetex/latex/xduts/xduts.pdf) 第 6 节。
+
+## 选择学位与输出稿件
+
+可以告诉 Codex「使用 $xduts-starter 创建西电学硕工程，检测版本，分别生成正式稿和盲审草稿，保留原始个人配置」。博士请说明学术或专业。未指定学位的新工程沿用专硕示例。
+
+| 类型 | 参数 | 需核对的信息 |
+|---|---|---|
+| 专硕 | professional-master | 学位类别、领域、校内外导师 |
+| 学硕 | academic-master | 一级学科及英文名、二级学科 |
+| 学博 | academic-doctor | 一级学科及英文名、二级学科 |
+| 专博 | professional-doctor | 学位类别、领域、校内外导师 |
+
+新建工程时给下方 Windows 命令追加 `-Degree academic-master`，Unix 追加 `--degree academic-master`。只改变学位类型，不猜测专业、学位名称和保密级别。新版已有工程可用以下命令，均从技能根目录执行，按需替换工程路径。Python 辅助命令需 3.9+。
+
+~~~sh
+python scripts/thesis.py degree ../my-thesis --degree academic-master
+python scripts/thesis.py build ../my-thesis --mode formal
+python scripts/thesis.py build ../my-thesis --mode blind
+~~~
+
+- **正式稿** 从 main.tex 编译到 build/main.pdf，读取 config/shared.tex 和 config/local.tex。
+- **盲审草稿** 从 blind.tex 编译到 build/blind/blind.pdf。读取共用题目和学科，跳过 local.tex，替换作者、学号和导师字段，清空职称、致谢及简介正文，设置 PDF 作者为空。两个入口共用相同的章节和文献库。直接编译主文件始终得到正式稿。无 Python 时可在工程中运行 `latexmk -xelatex -outdir=build/blind blind.tex`。
+- **送审前** 核对实际 PDF 的封面、声明和签名、页眉、正文、自引、成果、截图、附录、文件名及文档属性。正文中的个人信息不会被自动识别。若需保留匿名成果，按学院要求另编匿名简介并在 config/blind.tex 指定。只提交检查后的 PDF。
+- **旧工程** 建议在新目录按相应学位创建新版，再迁移章节、题目、图表、文献与个人资料。不要覆盖旧稿。将旧 local.tex 中的题目移到 shared.tex，避免两版标题不同。检查自定义 metadata.tex 中是否写入了签名、个人信息或覆盖学位的设置。
+
+## 版本检查
+
+~~~sh
+python scripts/versions.py
+python scripts/versions.py --updates
+~~~
+
+第一条读取当前终端的 XeLaTeX、TeX Live 年份、实际可找到的 xdupgthesis.cls 版本和路径，以及 tlmgr 本地记录。第二条额外联网查询已配置仓库的更新清单，关注 xduts 与 texlive.infra。两条都不安装或更新。缺少工具、无法解析版本或查询失败会报告未知并返回非零。仓库内无更新不能证明发行版是最新年度。跨年度升级、卸载及全量更新应另行确认。MiKTeX 请使用其管理工具。
+
 ## 自动搭建环境
 
 下载并解压仓库，在包含 `SKILL.md` 的**仓库根目录**执行。已装好 TeX 的用户也可以跳到[手动搭建](#手动搭建)。
@@ -106,12 +145,13 @@ latexmk -xelatex -synctex=1 -interaction=nonstopmode -halt-on-error -file-line-e
 
 ## 从哪里开始改
 
-先复制 `config/local.example.tex` 为 `config/local.tex`，在副本中填写作者、学号和导师等信息。该文件会在公共配置之后加载，并已加入忽略规则。
+将 `config/shared.example.tex` 复制为 `config/shared.tex` 填写两版共用的题目和学科。再复制 `config/local.example.tex` 为 `config/local.tex`，在副本中填写作者、学号和导师等信息。该文件会在公共配置之后加载，并已加入忽略规则。
 
 | 要修改的内容 | 论文目录中的文件 |
 | --- | --- |
-| 学位类别、字体、前后置文件入口 | [config/metadata.tex](assets/template/config/metadata.tex) |
-| 题目及个人信息 | [config/local.example.tex](assets/template/config/local.example.tex) 的本地副本 |
+| 字体、前后置文件入口 | [config/metadata.tex](assets/template/config/metadata.tex) |
+| 共用题目及学科 | [config/shared.example.tex](assets/template/config/shared.example.tex) 的本地副本 |
+| 正式稿个人信息 | [config/local.example.tex](assets/template/config/local.example.tex) 的本地副本 |
 | 中英文摘要、符号表与缩略语表 | [frontmatter/](assets/template/frontmatter) |
 | 章节顺序与宏包 | [main.tex](assets/template/main.tex) |
 | 绪论、研究方法、结果与讨论、总结 | [chapters/](assets/template/chapters) |
@@ -132,6 +172,88 @@ $xduts-starter 在新目录创建论文框架，保留身份信息占位符，�
 ~~~text
 $xduts-starter 只审查第二章的公式编号、符号定义和参考文献，列出问题及位置。
 ~~~
+
+<a id="workflows"></a>
+## 可选工作流
+
+可以直接对 Codex 说
+
+~~~text
+使用 $xduts-starter 创建西电专业硕士论文工程。为我启用本地 Git 版本管理，
+每次修改并验证成功后保存一个版本，不推送。我的 Zotero 文献已导出为
+桌面的 group.bib，请复制到工程的 private/zotero.bib，合并后编译。
+~~~
+
+这些操作用 Python 3.9+ 标准库。基础搭建仍使用原脚本，不依赖 Python。以下从仓库根目录运行，按实际环境替换 python 或 python3 和工程路径。
+
+### Zotero 与 Better BibTeX 自动同步
+
+可以直接告诉 Codex
+
+~~~text
+使用 $xduts-starter，在桌面新建西电专硕论文工程，按需安装编译环境、
+Zotero 和 Better BibTeX。将个人库的“毕业论文”分类自动同步到该工程，
+保留手写文献，检查自动导出和编译结果。没有文献时不要编造条目。
+~~~
+
+Windows 需要 Python 3.9+。下列命令二选一。新建工程时先编译基础示例，再配置文献。已有工程或上次仅文献步骤失败时只运行第二条。
+
+~~~powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup.ps1 -Install -Project ..\my-thesis -Zotero -Collection "//毕业论文" -Open
+python scripts/zotero.py ../my-thesis --install --collection "//毕业论文"
+~~~
+
+- 省略 -Zotero 保持原流程。--install 仅支持 Windows，先检测本机接口，缺少客户端时使用 WinGet 安装 DigitalScholar.Zotero。首次使用可让脚本尝试建立默认配置。已有 Zotero 未启用插件时请先正常退出，脚本不会强制结束进程。
+- 从 [Better BibTeX 官方发行页](https://github.com/retorquere/zotero-better-bibtex/releases/latest) 获取最新版，核对 GitHub SHA-256 和插件 ID。在单一标准配置且 Zotero 已退出时尝试将 XPI 放入 extensions，不覆盖原插件。启动后等待最多 90 秒验证接口。不同版本可能要求确认、重启或手动启用。多配置或未加载时，按输出路径在 Zotero「工具 → 插件 → 齿轮 → 从文件安装插件」确认，随后重新运行配置。旧版客户端请先核对插件兼容性。
+- 在已运行并启用插件的 Windows、macOS 或 Linux 上，使用 `python scripts/zotero.py ../my-thesis --collection "//毕业论文"`。单独运行 `python scripts/zotero.py` 仅检测接口版本。
+- 脚本调用 [Better BibTeX 本地接口](https://retorque.re/zotero-better-bibtex/exporting/json-rpc/) 注册个人库分类，缺少时会新建。默认 //XDUTS，支持 //毕业论文/综述。只同步所选分类，不递归。手写文献保留在 references/thesis.bib，分类导出到 private/bbt.bib，注册信息保存在 private/bbt.json。不要手改导出文件。同步是 Zotero 到本地工程的单向导出，不开通云同步。
+- **验证** 在分类中添加一条真实文献，等导出完成，查看 private/bbt.bib 中的引用键。在正文用 `\cite{实际引用键}` 引用，保存编译，或运行 `python scripts/thesis.py build ../my-thesis` 检查重复键后编译。XDUTS 直接读取两个库，无需合并。仅正文中引用的条目通常才出现在 PDF。导出不会主动触发 PDF 编译。
+- **延迟或空分类** 首次等待 20 秒未见文件会报告待导出。请在 Zotero 的 Better BibTeX 设置中检查 [Automatic exports](https://retorque.re/zotero-better-bibtex/exporting/auto/)，选择 On change 或手动运行一次。已有文件只证明本地有副本，不能确认最新一次导出完成。Zotero 关闭时可使用最后的副本。
+- **迁移和停用** 老工程在 config/metadata.tex 加载 local.tex 之前插入下行，确认 local.tex 没有另设 bib-resource。已有 combined.bib 或未登记的 bbt.bib 时先备份并核对文献是否已转入目标分类，再把旧文件移出该路径。移动工程、更换分类或停用时，先在 Automatic exports 移除原任务，再将 bbt.bib 和 bbt.json 移到备份目录。重新注册时用新路径。
+
+~~~tex
+\IfFileExists{private/bbt.bib}{\xdusetup{info={bib-resource={references/thesis.bib,private/bbt.bib}}}}{}
+~~~
+
+### 手动导入文献（与自动模式二选一）
+
+1. 在西电工程中新建 private 目录。将 Zotero 中选定的分类导出为 UTF-8 BibTeX，保存到 private/zotero.bib。只导出文献条目，避免包含附件、本地路径与笔记。若使用 Better BibTeX，可把自动导出目标直接设为此文件。复制来的文件只代表复制时的版本。
+2. 执行下面任一命令。sync 合并手写库和导出库，build 每次合并成功后再调用 latexmk。两份原文件均保留。
+
+~~~sh
+python scripts/thesis.py sync ../my-thesis
+python scripts/thesis.py build ../my-thesis
+~~~
+
+3. 在正文使用导出的引用键，例如 `\cite{yourKey}`。在 build/main.blg 和 PDF 中检查结果。VS Code 默认保存编译使用上次合并结果，更新任一文献库后请重新运行 sync 或 build。
+
+生成的 private/combined.bib 仅供编译，已忽略整个 private 目录。按常见的每条记录以独立行 @类型{键, 开始的格式检查重复键，不做完整 BibTeX 语法校验或文献真实性核验。重复键或空导出会中止合并，请修复后重试。要停用时把 combined.bib 移出该路径，重新编译即可恢复手写库。旧版工程可将下行插入 config/metadata.tex 的 local.tex 加载语句之前。先检查本地配置没有覆盖 bib-resource。
+
+~~~tex
+\IfFileExists{private/combined.bib}{\xdusetup{info={bib-resource={private/combined.bib}}}}{}
+~~~
+
+### 保存西电工程的本地版本
+
+先安装 Git 并设置自己的提交身份。在新工程首次运行时自动初始化本地仓库，后续按需执行。只在执行命令时保存，不在后台监控。
+
+~~~sh
+python scripts/thesis.py snapshot ../my-thesis -m "完成绪论初稿"
+git -C ../my-thesis log --oneline
+git -C ../my-thesis show HEAD:chapters/introduction.tex
+~~~
+
+保存 main.tex、模板配置与启动文件、三个正文及前后置目录的 tex 文件、references/thesis.bib 和 figures 中常用图片及 tex 文件。排除 config/local.tex、config/shared.tex、private、build 和其他未列入的文件。正文、作者简介、插图本身也可能包含敏感资料，提交前请检查。已有暂存内容时停止，提交失败后检查 git status。不会创建远程仓库或上传。请另行备份私有文献、个人配置和原始数据，同盘历史无法防止磁盘损坏。
+
+### 使用其他高校模板
+
+内置模板只有西电。其他高校使用你提供的可信、解压好的干净模板目录。下面的路径和入口名仅作示例。
+
+~~~sh
+python scripts/thesis.py create ../other-thesis --template ../school-template --entry thesis.tex
+~~~
+
+入口须位于模板根目录，默认 main.tex。目标必须是新目录。复制时跳过 .git、private、build、local.tex、shared.tex、.env 和 .ssh，拒绝符号链接及目录联接。复制前请检查其他隐藏文件、个人资料、脚本和许可。此操作不执行模板代码。依赖、编译命令和提交要求遵循该校模板说明。省略 --template 可只复制西电工程，不安装或编译。
 
 ## 常见问题
 

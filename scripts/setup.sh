@@ -1,19 +1,25 @@
 #!/bin/sh
 set -eu
-install=0; editor=1; open=0; project=''
+install=0; editor=1; open=0; project=''; degree=''
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --install) install=1 ;;
     --no-editor) editor=0 ;;
     --open) open=1 ;;
+    --degree) shift; degree=${1:?missing degree} ;;
     --project) shift; project=${1:?missing project directory} ;;
-    *) echo "Usage: sh setup.sh [--install] [--no-editor] [--project NEW_DIR] [--open]" >&2; exit 2 ;;
+    *) echo "Usage: sh setup.sh [--install] [--no-editor] [--project NEW_DIR] [--degree PROFILE] [--open]" >&2; exit 2 ;;
   esac
   shift
 done
 die() { echo "$*" >&2; exit 1; }
 has() { command -v "$1" >/dev/null 2>&1; }
 admin() { if [ "$(id -u)" = 0 ]; then "$@"; else sudo "$@"; fi; }
+case "$degree" in
+  '') degree=professional-master ;;
+  professional-master|academic-master|academic-doctor|professional-doctor) [ -n "$project" ] || die '--degree needs --project.' ;;
+  *) die 'Unknown degree profile.' ;;
+esac
 if [ "$open" = 1 ]; then
   [ "$editor" = 1 ] && [ -n "$project" ] || die '--open requires --project and an editor.'
 fi
@@ -88,6 +94,7 @@ if [ -n "$project" ]; then
   mkdir "$project"
   cp -R "$base/assets/template/." "$project/"
   cd "$project"
+  printf '\\input{config/degrees/%s}\n' "$degree" >config/degree.tex
   latexmk -xelatex -synctex=1 -interaction=nonstopmode -halt-on-error -file-line-error -outdir=build main.tex
   [ -s build/main.pdf ] && [ -s build/main.log ] || die 'PDF or log not generated.'
   if grep -Ei 'undefined (references|citations)|multiply defined|Missing character:' build/main.log; then die 'Review build/main.log.'; fi

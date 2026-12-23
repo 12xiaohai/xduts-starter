@@ -7,3 +7,6 @@
 **/*.pdf
 .DS_Store
 Thumbs.db
+__pycache__/
+**/config/shared.tex
+**/blind.pdf

@@ -1,0 +1,11 @@
+% No names, signatures or private local settings in review mode.
+\xdusetup{info={
+  author = {匿名}, author* = {Anonymous}, student-id = {匿名},
+  supervisor = {匿名}, supervisor* = {Anonymous},
+  supv-title = {}, supv-title* = {},
+  supv-ent = {匿名}, supv-ent* = {Anonymous},
+  supv-ent-title = {}, supv-ent-title* = {},
+  acknowledgements = {backmatter/review-empty.tex},
+  bio = {backmatter/review-empty.tex}
+}}
+\AddToHook{begindocument/end}{\hypersetup{pdfauthor={},pdfsubject={},pdfkeywords={}}}

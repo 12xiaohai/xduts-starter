@@ -1,6 +1,10 @@
 [CmdletBinding()]
-param([switch]$Install,[string]$Project,[switch]$Open,[switch]$NoEditor)
+param([switch]$Install,[string]$Project,[switch]$Open,[switch]$NoEditor,[switch]$Zotero,[string]$Collection='//XDUTS',
+      [ValidateSet('professional-master','academic-master','academic-doctor','professional-doctor')]
+      [string]$Degree='professional-master')
 $ErrorActionPreference='Stop'
+if ($PSBoundParameters.ContainsKey('Degree') -and !$Project) { throw 'Use -Degree with -Project.' }
+if ($Zotero -and !$Project) { throw 'Use -Zotero with -Project. For existing projects run scripts/zotero.py.' }
 if ($Open -and (!$Project -or $NoEditor)) { throw 'Use -Open with -Project and an editor.' }
 if ($Project -and (Test-Path -LiteralPath $Project)) { throw 'Choose a new project path. Existing folders are protected.' }
 $source=Join-Path $PSScriptRoot '../assets/template'
@@ -81,10 +85,19 @@ if($Project){
     Get-ChildItem -Force -LiteralPath $source | Copy-Item -Recurse -Destination $Project
     Push-Location -LiteralPath $Project
     try {
+        Set-Content -LiteralPath 'config/degree.tex' -Encoding ascii -Value ("\input{config/degrees/" + $Degree.ToLowerInvariant() + "}")
         & latexmk -xelatex -synctex=1 -interaction=nonstopmode -halt-on-error -file-line-error -outdir=build main.tex
         if($LASTEXITCODE -or !(Test-Path build/main.pdf) -or (Get-Item build/main.pdf).Length -lt 5){throw 'Build failed. Check build/main.log.'}
         if(Select-String -Path build/main.log -Pattern 'undefined (references|citations)|multiply defined|Missing character:'){throw 'Check references and fonts in build/main.log.'}
         Write-Host "Built $((Resolve-Path build/main.pdf).Path)"
+        if($Zotero){
+            $options=@((Join-Path $PSScriptRoot 'zotero.py'),$PWD.Path,'--collection',$Collection,'--wait','10')
+            if($Install){$options+='--install'}
+            if(Has-App 'py'){ & py -3 @options }
+            elseif(Has-App 'python'){ & python @options }
+            else {throw 'Python 3.9+ required for Zotero. Retry scripts/zotero.py on this existing project.'}
+            if($LASTEXITCODE){throw 'Zotero setup incomplete. Retry scripts/zotero.py on this existing project.'}
+        }
         if($Open){ & code --new-window . main.tex; if($LASTEXITCODE){throw 'VS Code launch failed.'} }
     } finally {Pop-Location}
 }

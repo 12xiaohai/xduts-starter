@@ -1,11 +1,25 @@
 ---
 name: xduts-starter
-description: 为西安电子科技大学 XDUTS 研究生论文创建通用 LaTeX 框架，维护章节、公式、图表、文献、前后置材料和 VS Code 编译配置。支持从零检测和安装 TeX Live、XDUTS、VS Code 与 LaTeX Workshop，自动生成工程、编译验证及打开编辑器。适用于新建工程、续写、审查或编译论文。
+description: 为西安电子科技大学 XDUTS 研究生论文创建通用 LaTeX 框架，维护章节、公式、图表、文献、前后置材料和 VS Code 编译配置。支持从零检测和安装 TeX Live、XDUTS、VS Code 与 LaTeX Workshop，自动生成工程、编译验证及打开编辑器。支持 TeX Live 和 XDUTS 版本检测、学硕专硕学博专博选择、正式稿与盲审草稿编译。支持 Windows 按需安装 Zotero 与 Better BibTeX、配置分类自动导出、合并手动导出的 BibTeX、保存论文 Git 本地版本，以及从用户提供的其他高校 LaTeX 模板新建工程。适用于新建工程、续写、审查或编译论文。
 ---
 
 # XDUTS 研究生论文工作流
 
 按用户指定的范围工作。咨询时说明操作或问题，审阅时报告证据，需要搭建或写稿时才改文件。用用户的提交要求及适用院系的现行文件核对格式。
+
+## 选择学校与工作流
+
+- 西电按下方流程。其他学校只用用户指定的干净模板，按 [README 可选工作流](README.md#workflows) 的 create --template 导入。先核对入口、模板说明和编译要求，跳过西电 setup、配置替换及专用脚本。缺少模板时索取学校、学位和模板来源。
+- 以下可选操作使用技能目录下 scripts/thesis.py，参数为工程绝对路径。先检测 Python 3.9+，详细命令、限制与旧工程迁移见 [README](README.md#workflows)。不要将 Python 作为基础搭建的前提。
+- 自动同步时阅读 README 的 Zotero 自动同步段。Windows 新建工程用 -Zotero -Collection "//分类名"。已有工程运行 python "<技能目录>/scripts/zotero.py" "<工程目录>" --collection "//分类名"。仅授权安装时分别追加 -Install 或 --install。默认个人库 //XDUTS，缺少时会创建。macOS/Linux 使用已运行的插件，不传 --install。不要自行选择全库、强退 Zotero、修改内部数据库或覆盖旧导出。
+- 区分版本检测、注册、首次导出与变更验证。检查 private/bbt.bib 和手写库，使用 thesis.py build 编译。没有实际变更证据时仅报告注册和文件状态。若需用户确认插件，在原工程继续，避免重复新建。没有条目时不要编造。仅提供静态 .bib 时沿用 private/zotero.bib 和 sync 合并流程。
+- 仅当用户要求版本管理或备份时，在每次约定的工作完成后检查拟提交的文件及隐私范围，再用 snapshot 保存，报告提交号及未纳入的内容。已暂存、身份缺失或冲突时保留现状，说明原因。不要推送或更改全局 Git 设置。要恢复时先查看历史，优先将指定版本导出到新位置。
+
+## 西电版本、学位与审稿
+
+- 依据和命令见 [README](README.md)。搭建前后在 Python 3.9+ 可用时运行 python "<技能目录>/scripts/versions.py"。需要查询更新时追加 --updates。区分本地版本、仓库更新和发行版年份，报告未知项。不要自行卸载或全量更新。
+- 专硕 professional-master、学硕 academic-master、学博 academic-doctor、专博 professional-doctor。仅说博士时确认类型，已有工程保留原类型。新建时附加 -Degree 或 --degree 和对应值。切换新版已有工程用 scripts/thesis.py degree "<工程目录>" --degree 类型。检查实际学位、领域或学科、导师和保密级别。
+- 共用题目和学科写入 config/shared.tex，按 shared.example.tex 创建。身份资料仅放 config/local.tex。生成盲审草稿用 scripts/thesis.py build "<工程目录>" --mode blind，核对 build/blind/blind.pdf。正式稿用 --mode formal，核对 build/main.pdf。旧工程缺少盲审入口时不要拿正式稿充当盲审稿。逐项检查 PDF 属性、封面、声明签名、正文、图表、成果和附录中的身份线索，披露未检查项，不保证匿名合规。
 
 ## 从零搭建或补齐环境
 
