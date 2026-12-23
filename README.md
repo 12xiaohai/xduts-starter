@@ -279,6 +279,8 @@ python scripts/research.py ../my-thesis --install --collection "//毕业论文"
 
 ### 平台支持与安装范围
 
+**西文字体**　检测到 Times New Roman、Arial 和 Courier New 时使用 XDUTS 的 tac 组合，否则使用 TeX Gyre（gyre）。替代字体可能改变断行和页数，正式提交前请按学院要求检查字体与版式。
+
 **中文字体兼容性**　[CTAN 已将 Fandol 移入旧版归档](https://ctan.org/pkg/fandol)。部分新发行版可能没有这套字体。仅在选择 -Install 或 --install 且找不到 FandolSong-Regular.otf 时，脚本会从 CTAN 归档下载字体，校验 SHA-256 后将缺失的 OTF 文件复制到当前用户 TEXMFHOME 下的 fonts/opentype/xduts-fandol，不覆盖现有文件。Unix 需要 curl、unzip 和 sha256sum 或 shasum。如校验失败请暂停安装并核对上游变更。仅体检不会下载或写入字体。
 
 - **Windows** 使用 WinGet 安装用户版 VS Code。从 [CTAN](https://mirrors.ctan.org/systems/texlive/tlnet/) 下载 TeX Live 安装包并核对 SHA-512，使用完整方案。已有 TeX Live 缺包时调用 tlmgr。

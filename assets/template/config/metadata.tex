@@ -1,6 +1,6 @@
 % 示例设置，请对照学院要求修改。个人信息仅写入已忽略的 local.tex。
 \xdusetup{
-  style = {cjk-font = fandol, latin-font = tac, math-font = cm, bib-backend = bibtex,
+  style = {cjk-font = fandol, latin-font = gyre, math-font = cm, bib-backend = bibtex,
     customize-los = false, customize-loa = false},
   info = {
     major = {待填写}, major* = {Discipline}, sub-major = {待填写},
@@ -22,6 +22,12 @@
     bio = {backmatter/biography.tex}
   }
 }
+% Prefer the Windows font set only when all three families are available.
+\IfFontExistsTF{Times New Roman}{%
+  \IfFontExistsTF{Arial}{%
+    \IfFontExistsTF{Courier New}{\xdusetup{style={latin-font=tac}}}{}%
+  }{}%
+}{}%
 \IfFileExists{private/combined.bib}{\xdusetup{info={bib-resource={private/combined.bib}}}}{}
 \IfFileExists{private/bbt.bib}{\xdusetup{info={bib-resource={references/thesis.bib,private/bbt.bib}}}}{}
 \input{config/degree}
