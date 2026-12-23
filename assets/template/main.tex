@@ -3,6 +3,7 @@
 \usepackage{amsmath,booktabs,graphicx}
 % Compatibility for XDUTS 6.2.7.2 and gbt7714 with duplicate parencite.
 \AddToHook{package/gbt7714/after}{\let\parencite\undefined}
+\InputIfFileExists{config/plots.tex}{}{}
 \input{config/metadata}
 \graphicspath{{figures/}}
 \begin{document}

@@ -28,7 +28,7 @@ def create(dest, template, entry):
         raise FileExistsError(dest)
 
     def exclude(folder, names):
-        skip = {".git", "private", "build", "local.tex", "shared.tex", ".env", ".ssh"}
+        skip = {".thesis", ".git", "private", "build", "local.tex", "shared.tex", ".env", ".ssh"}
         for name in names:
             if name not in skip and linked(Path(folder) / name):
                 raise ValueError(f"Linked file or directory: {name}")
@@ -107,7 +107,7 @@ def snapshot(root, message):
         raise ValueError("Finish the current Git operation first.")
     git("var", "GIT_AUTHOR_IDENT")
     git("var", "GIT_COMMITTER_IDENT")
-    paths = ["blind.tex", "config/degree.tex", "config/blind.tex", "config/shared.example.tex",
+    paths = ["config/plots.tex", "blind.tex", "config/degree.tex", "config/blind.tex", "config/shared.example.tex",
              ":(glob)config/degrees/*.tex", "main.tex", ".gitignore", "config/metadata.tex", "config/local.example.tex",
              "references/thesis.bib", ".vscode/settings.json", ".vscode/extensions.json",
              "open-vscode.sh", "open-vscode.cmd"]

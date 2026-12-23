@@ -18,6 +18,14 @@ jobs:
         run: |
           python3 scripts/thesis.py create sample --degree ${{ matrix.degree }}
           echo '\xdusetup{info={author={TestIdentity},student-id={987654321012}}}' > sample/config/local.tex
+      - name: Exercise vector examples and source checks
+        run: |
+          printf 'x,y\n1,2\n2,3\n3,2\n' > "$RUNNER_TEMP/example.csv"
+          python3 scripts/writing.py plot sample line sample-line --caption 示例曲线 --csv "$RUNNER_TEMP/example.csv" --x x --y y
+          python3 scripts/writing.py plot sample flow sample-flow --caption 示例流程 --step 采集 --step 校验 --step 分析
+          printf '\n\\input{figures/sample-line}\n\\input{figures/sample-flow}\n' >> sample/chapters/results.tex
+          python3 scripts/preflight.py sample
+          python3 scripts/preflight.py sample --blind
       - name: Prepare TeX Live font packages
         run: |
           mkdir -p "$RUNNER_TEMP/texfonts"
